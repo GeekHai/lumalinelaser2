@@ -1,5 +1,6 @@
 #include "window.hpp"
 #include "calibration_dialog.hpp"
+#include "handeye_dialog.hpp"
 #include "motor_dialog.hpp"
 #include "ui_window.h"
 #include <QtConcurrent/QtConcurrentRun>
@@ -36,6 +37,7 @@ Window::Window(Client c, QString endpoint)
     ui->activityIcon->setPixmap(icon("activity").pixmap(18, 18));
     ui->manual->setIcon(icon("book-open", "#d6eae9"));
     ui->calibration->setIcon(icon("camera", "#d6eae9"));
+    ui->handEye->setIcon(icon("scan-line", "#d6eae9"));
     ui->motorConfig->setIcon(icon("move-horizontal", "#d6eae9"));
     auto openMotorDialog = [this] {
         if (!motorDialog) motorDialog = std::make_unique<MotorDialog>(client, this);
@@ -53,6 +55,12 @@ Window::Window(Client c, QString endpoint)
         calibrationDialog->show();
         calibrationDialog->raise();
         calibrationDialog->activateWindow();
+    });
+    connect(ui->handEye, &QPushButton::clicked, this, [this] {
+        if (!handEyeDialog) handEyeDialog = std::make_unique<HandEyeDialog>(client, this);
+        handEyeDialog->show();
+        handEyeDialog->raise();
+        handEyeDialog->activateWindow();
     });
     ui->applyCamera->setIcon(icon("check"));
     ui->applyMotor->setIcon(icon("check"));

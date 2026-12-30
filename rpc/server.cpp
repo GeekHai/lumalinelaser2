@@ -4,6 +4,7 @@
 #include "wire.hpp"
 #include "../core/engine.hpp"
 #include "../core/calibration/service.hpp"
+#include "../core/handeye/service.hpp"
 #include <thread>
 
 namespace luma {
@@ -100,11 +101,13 @@ struct Server::Impl {
     JsonRpc2Server rpc;         // json-rpc-cxx RPC 服务对象
     std::thread listener;       // 后台监听线程
     CalibrationService calibration;
+    HandEyeService handEye;
 
     explicit Impl(Engine &engine)
-        : calibration([&engine](const CalibrationResult &result) {
-              // 标定求解或导入双目 YAML 成功后，自动同步外参/基线/Q 矩阵到重建引擎。
+        : calibration([this, &engine](const CalibrationResult &result) {
+              // 标定求解或导入双目 YAML 成功后，自动同步外参/基线/Q 矩阵到重建引擎与手眼模块。
               engine.loadReconstructionCalibration(result);
+              handEye.setCameraCalibration(result);
           }) {}
 
     /**
@@ -259,6 +262,54 @@ struct Server::Impl {
             const auto cloud = engine.fullPointCloud();
             return json{{"count", cloud.size()}, {"format", "XYZ32F"}, {"data", encodeCloud(cloud)}};
         });
+
+        // AUBO 机械臂与标准 OpenCV 棋盘格手眼标定/验证 RPC
+        add("handeye.status", {}, [this](const json &) { return json(handEye.status()); });
+        add("handeye.preview", {}, [this](const json &) { return serialize(handEye.preview()); });
+        add("handeye.robot.configure", {"config"}, [this](const json &a) {
+            if (!a[0].is_object()) throw JsonRpcException(invalid_params, "Expected config object");
+            for (const auto *field : {"source", "host", "port", "username", "password", "poseFrame"})
+                if (!a[0].contains(field))
+                    throw JsonRpcException(invalid_params, std::string("Missing robot field: ") + field);
+            integer(a[0]["port"]);
+            handEye.configureRobot(a[0].get<RobotConfig>());
+            return true;
+        });
+        add("handeye.robot.connect", {}, [this](const json &) { handEye.connectRobot(); return true; });
+        add("handeye.robot.disconnect", {}, [this](const json &) { handEye.disconnectRobot(); return true; });
+        add("handeye.robot.refresh", {}, [this](const json &) { handEye.refreshRobotPose(); return true; });
+        add("handeye.configure", {"options"}, [this](const json &a) {
+            if (!a[0].is_object()) throw JsonRpcException(invalid_params, "Expected options object");
+            for (const auto *field : {"mode", "cameraEye", "method", "columns", "rows", "spacingMm", "requiredSamples"})
+                if (!a[0].contains(field))
+                    throw JsonRpcException(invalid_params, std::string("Missing handeye option: ") + field);
+            for (const auto *field : {"columns", "rows", "requiredSamples"}) integer(a[0][field]);
+            handEye.configureHandEye(a[0].get<HandEyeOptions>());
+            return true;
+        });
+        add("handeye.importCamera", {"yaml"}, [this](const json &a) {
+            if (!a[0].is_string()) throw JsonRpcException(invalid_params, "Expected YAML text");
+            handEye.importCameraYaml(a[0].get<std::string>());
+            return true;
+        });
+        add("handeye.capture", {}, [this, &engine](const json &) {
+            handEye.captureSample(onDevice(engine, [&] { return engine.preview(); }));
+            return true;
+        });
+        add("handeye.removeLast", {}, [this](const json &) { handEye.removeLastSample(); return true; });
+        add("handeye.clear", {}, [this](const json &) { handEye.clearSamples(); return true; });
+        add("handeye.run", {}, [this](const json &) { handEye.runCalibration(); return true; });
+        add("handeye.import", {"yaml"}, [this](const json &a) {
+            if (!a[0].is_string()) throw JsonRpcException(invalid_params, "Expected YAML text");
+            handEye.importHandEyeYaml(a[0].get<std::string>());
+            return true;
+        });
+        add("handeye.verifyCapture", {"cornerIndex"}, [this, &engine](const json &a) {
+            const int idx = integer(a[0]);
+            handEye.captureVerify(onDevice(engine, [&] { return engine.preview(); }), idx);
+            return true;
+        });
+        add("handeye.verifyClear", {}, [this](const json &) { handEye.clearVerify(); return true; });
     }
 };
 

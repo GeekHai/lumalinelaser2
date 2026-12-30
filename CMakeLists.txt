@@ -46,6 +46,9 @@ find_package(OpenCV 4 REQUIRED COMPONENTS core imgproc calib3d features2d)
 set(JSON_RPC_CXX_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/third_party/json-rpc-cxx-master")
 set(DAHENG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/third_party/daheng")
 set(ONNXRUNTIME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/third_party/onnxruntime")
+set(AUBO_SDK_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/third_party/aubo_sdk")
+set(AUBO_SDK_LIB "$<IF:$<CONFIG:Debug>,${AUBO_SDK_ROOT}/lib/aubo_sdkd.lib,${AUBO_SDK_ROOT}/lib/aubo_sdk.lib>")
+set(AUBO_SDK_DLL "$<IF:$<CONFIG:Debug>,${AUBO_SDK_ROOT}/lib/aubo_sdkd.dll,${AUBO_SDK_ROOT}/lib/aubo_sdk.dll>")
 set(LUMA_MODEL_FILE "${CMAKE_CURRENT_SOURCE_DIR}/models/laser_repunet_dyn_640x512.onnx")
 set(LUMA_MODEL_FILE_V11 "${CMAKE_CURRENT_SOURCE_DIR}/models/laser_repunet_v11_dyn_640x512.onnx")
 set(ONNXRUNTIME_RUNTIME_DLLS
@@ -67,7 +70,7 @@ target_link_libraries(transport INTERFACE json-rpc-cxx ws2_32)
 
 # 静态库 LumaClient：对外 SDK，RPC 客户端
 add_library(LumaClient STATIC sdk/client.cpp sdk/include/LumaSensor.hpp sdk/include/LumaCalibration.hpp
-    sdk/include/LumaMotor.hpp sdk/include/LumaReconstruction.hpp rpc/wire.hpp)
+    sdk/include/LumaHandEye.hpp sdk/include/LumaMotor.hpp sdk/include/LumaReconstruction.hpp rpc/wire.hpp)
 # PUBLIC：依赖这个库的目标自动继承 sdk/include 头文件路径
 target_include_directories(LumaClient PUBLIC sdk/include)
 # PRIVATE 内部依赖：传输层 + Windows 加密库
@@ -82,6 +85,16 @@ add_library(SensorCalibration STATIC core/calibration/calibrator.cpp core/calibr
     core/calibration/service.cpp core/calibration/service.hpp)
 target_include_directories(SensorCalibration PUBLIC sdk/include PRIVATE ${OpenCV_INCLUDE_DIRS})
 target_link_libraries(SensorCalibration PUBLIC Qt5::Core PRIVATE ${OpenCV_LIBS})
+
+# 静态库 SensorHandEye：AUBO ARCS 机械臂适配、标准 OpenCV 棋盘格手眼标定与双模式验证服务
+add_library(SensorHandEye STATIC
+    core/robot/aubo_client.cpp core/robot/aubo_client.hpp
+    core/handeye/hand_eye_calibrator.cpp core/handeye/hand_eye_calibrator.hpp
+    core/handeye/service.cpp core/handeye/service.hpp)
+target_include_directories(SensorHandEye PUBLIC sdk/include
+    PRIVATE ${OpenCV_INCLUDE_DIRS} "${AUBO_SDK_ROOT}/include")
+target_link_libraries(SensorHandEye PUBLIC Qt5::Core
+    PRIVATE SensorCalibration ${OpenCV_LIBS} "${AUBO_SDK_LIB}")
 
 # 静态库 SensorReconstruction：解耦中心线提取算法、双目三角测量与后台重建线程
 add_library(SensorReconstruction STATIC
@@ -112,13 +125,14 @@ find_package(OpenCV 4 REQUIRED COMPONENTS core imgproc calib3d features2d imgcod
 
 # 静态库 SensorRpc：RPC 服务端，把核心逻辑暴露成 jsonrpc 接口
 add_library(SensorRpc STATIC rpc/server.cpp rpc/server.hpp)
-target_link_libraries(SensorRpc PRIVATE SensorCore SensorCalibration SensorReconstruction transport)
+target_link_libraries(SensorRpc PRIVATE SensorCore SensorCalibration SensorHandEye SensorReconstruction transport)
 
 # 编译 Qt 资源文件（图标等资源）
 qt5_add_resources(icons ui/icons.qrc)
 # WIN32：Windows 窗口程序，默认不弹出控制台黑窗口
 add_executable(LumaLineSensor WIN32 main.cpp ui/window.cpp ui/window.hpp ui/window.ui ui/views.cpp ui/views.hpp ${icons})
 target_sources(LumaLineSensor PRIVATE ui/calibration_dialog.cpp ui/calibration_dialog.hpp ui/calibration_dialog.ui
+    ui/handeye_dialog.cpp ui/handeye_dialog.hpp ui/handeye_dialog.ui
     ui/motor_dialog.cpp ui/motor_dialog.hpp ui/motor_dialog.ui)
 # 用 Qt 的 uic 编译 Designer 表单，生成的 ui_window.h 需要引用提升控件的 views.hpp
 set_target_properties(LumaLineSensor PROPERTIES AUTOUIC ON)
@@ -126,7 +140,7 @@ target_include_directories(LumaLineSensor PRIVATE ui)
 # 主程序链接业务库和 Qt 模块
 target_link_libraries(LumaLineSensor PRIVATE SensorRpc SensorCore LumaClient Qt5::Widgets Qt5::Concurrent Qt5::Svg)
 add_custom_command(TARGET LumaLineSensor POST_BUILD
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:opencv_world>"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:opencv_world>" "${AUBO_SDK_DLL}"
         "$<TARGET_FILE_DIR:LumaLineSensor>" VERBATIM)
 add_custom_command(TARGET LumaLineSensor POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${ONNXRUNTIME_RUNTIME_DLLS}
@@ -135,7 +149,7 @@ add_custom_command(TARGET LumaLineSensor POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${LUMA_MODEL_FILE}" "${LUMA_MODEL_FILE_V11}"
         "$<TARGET_FILE_DIR:LumaLineSensor>/models"
     VERBATIM)
-install(FILES "$<TARGET_FILE:opencv_world>" DESTINATION bin)
+install(FILES "$<TARGET_FILE:opencv_world>" "${AUBO_SDK_ROOT}/lib/aubo_sdk.dll" DESTINATION bin)
 install(FILES ${ONNXRUNTIME_RUNTIME_DLLS} DESTINATION bin)
 install(FILES "${LUMA_MODEL_FILE}" "${LUMA_MODEL_FILE_V11}" DESTINATION bin/models)
 target_sources(LumaLineSensor PRIVATE config/camera.ini)
@@ -175,10 +189,18 @@ set_target_properties(GalaxyFixture PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON
 add_executable(CalibrationUiTest EXCLUDE_FROM_ALL tests/calibration_ui.cpp
     ui/window.cpp ui/window.hpp ui/window.ui ui/views.cpp ui/views.hpp
     ui/calibration_dialog.cpp ui/calibration_dialog.hpp ui/calibration_dialog.ui
+    ui/handeye_dialog.cpp ui/handeye_dialog.hpp ui/handeye_dialog.ui
     ui/motor_dialog.cpp ui/motor_dialog.hpp ui/motor_dialog.ui ${icons})
 set_target_properties(CalibrationUiTest PROPERTIES AUTOUIC ON)
 target_include_directories(CalibrationUiTest PRIVATE ui)
 target_link_libraries(CalibrationUiTest PRIVATE LumaClient Qt5::Widgets Qt5::Concurrent Qt5::Svg)
+
+add_executable(HandEyeTest EXCLUDE_FROM_ALL tests/hand_eye_test.cpp)
+target_include_directories(HandEyeTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(HandEyeTest PRIVATE SensorHandEye SensorCalibration ${OpenCV_LIBS})
+add_custom_command(TARGET HandEyeTest POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:opencv_world>" "${AUBO_SDK_DLL}"
+        "$<TARGET_FILE_DIR:HandEyeTest>" VERBATIM)
 
 add_executable(MotorProtocolTest EXCLUDE_FROM_ALL tests/motor_test.cpp)
 target_include_directories(MotorProtocolTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")

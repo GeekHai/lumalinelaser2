@@ -278,6 +278,52 @@ Cloud Client::fullPointCloud() const {
     return cloud;
 }
 
+HandEyeState Client::handEyeStatus() const {
+    return connection(host_, port_, token_).call("handeye.status").get<HandEyeState>();
+}
+Preview Client::handEyePreview() const {
+    return parsePreview(connection(host_, port_, token_).call("handeye.preview"));
+}
+void Client::configureRobot(RobotConfig config) const {
+    connection(host_, port_, token_).call("handeye.robot.configure", {{"config", config}});
+}
+void Client::connectRobot() const {
+    connection(host_, port_, token_).call("handeye.robot.connect");
+}
+void Client::disconnectRobot() const {
+    connection(host_, port_, token_).call("handeye.robot.disconnect");
+}
+void Client::refreshRobotPose() const {
+    connection(host_, port_, token_).call("handeye.robot.refresh");
+}
+void Client::configureHandEye(HandEyeOptions options) const {
+    connection(host_, port_, token_).call("handeye.configure", {{"options", options}});
+}
+void Client::importHandEyeCameraCalibration(const std::string &yaml) const {
+    connection(host_, port_, token_).call("handeye.importCamera", {{"yaml", yaml}});
+}
+void Client::captureHandEyeSample() const {
+    connection(host_, port_, token_).call("handeye.capture");
+}
+void Client::removeHandEyeSample() const {
+    connection(host_, port_, token_).call("handeye.removeLast");
+}
+void Client::clearHandEyeSamples() const {
+    connection(host_, port_, token_).call("handeye.clear");
+}
+void Client::runHandEyeCalibration() const {
+    connection(host_, port_, token_).call("handeye.run");
+}
+void Client::importHandEyeCalibration(const std::string &yaml) const {
+    connection(host_, port_, token_).call("handeye.import", {{"yaml", yaml}});
+}
+void Client::captureHandEyeVerify(int cornerIndex) const {
+    connection(host_, port_, token_).call("handeye.verifyCapture", {{"cornerIndex", cornerIndex}});
+}
+void Client::clearHandEyeVerify() const {
+    connection(host_, port_, token_).call("handeye.verifyClear");
+}
+
 void savePointCloud(const Cloud &cloud, const std::string &path, PointCloudFormat format) {
     if (path.empty()) throw std::invalid_argument("点云保存路径不能为空。");
     Cloud valid;

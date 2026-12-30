@@ -34,4 +34,21 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(CalibrationResult, width, height, samples, le
     R, T, E, F, R1, R2, P1, P2, Q, yaml)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(CalibrationState, options, result, samples, busy, hasResult,
     revision, operation, message, error, device)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RobotConfig, source, host, port, username, password, poseFrame)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RobotPose, xMm, yMm, zMm, rxDeg, ryDeg, rzDeg, valid, poseFrame)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RobotState, config, connected, robotName, robotMode, steady,
+    pose, fault, message)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeOptions, mode, cameraEye, method, columns, rows,
+    spacingMm, requiredSamples)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeSampleSummary, index, sequence, robotPose,
+    boardPoseCam, reprojErrorPx, cornerCount)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeResult, mode, cameraEye, poseFrame, method, samples,
+    reprojRmsPx, transRmsMm, transMaxMm, rotRmsDeg, rotMaxDeg, R, T, H,
+    txMm, tyMm, tzMm, rxDeg, ryDeg, rzDeg, yaml)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeVerifyPoint, sampleIndex, cornerIndex, robotPose,
+    camPointMm, basePointMm, invariantPointMm, reprojErrorPx)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeVerifyState, cornerIndex, samples, meanBaseMm,
+    stdBaseMm, rmsMm, maxRangeMm, latestCamMm, latestBaseMm, hasLatest)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeState, robot, options, hasCameraIntrinsics,
+    intrinsicsSummary, samples, result, hasResult, verify, busy, revision, operation, message, error)
 }

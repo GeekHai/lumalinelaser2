@@ -1,5 +1,6 @@
 #pragma once
 #include "LumaCalibration.hpp"
+#include "LumaHandEye.hpp"
 #include "LumaMotor.hpp"
 #include "LumaReconstruction.hpp"
 #include <cstdint>
@@ -121,6 +122,23 @@ public:
     void loadReconstructionCalibration(const std::string &yaml) const;
     void clearPointCloud() const;
     Cloud fullPointCloud() const;
+
+    // AUBO 机械臂与标准 OpenCV 棋盘格手眼标定/验证接口
+    HandEyeState handEyeStatus() const;
+    Preview handEyePreview() const;
+    void configureRobot(RobotConfig config) const;
+    void connectRobot() const;
+    void disconnectRobot() const;
+    void refreshRobotPose() const;
+    void configureHandEye(HandEyeOptions options) const;
+    void importHandEyeCameraCalibration(const std::string &yaml) const;
+    void captureHandEyeSample() const;
+    void removeHandEyeSample() const;
+    void clearHandEyeSamples() const;
+    void runHandEyeCalibration() const;
+    void importHandEyeCalibration(const std::string &yaml) const;
+    void captureHandEyeVerify(int cornerIndex = 0) const;
+    void clearHandEyeVerify() const;
 
 private:
     std::string host_;

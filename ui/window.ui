@@ -30,8 +30,8 @@ QPushButton:pressed {background:#d7eeeb}
 #acquire:hover, #sweep:hover, #applyAlgorithm:hover {background:#08665f}
 QPushButton:disabled {color:#889b9e;background:#eff4f4;border-color:#e2eaea}
 #applyAlgorithm:disabled {color:#889b9e;background:#eff4f4;border-color:#e2eaea}
-#manual, #calibration, #motorConfig {color:white;background:#27474e;border:1px solid #476269}
-#manual:hover, #calibration:hover, #motorConfig:hover {background:#386069}
+#manual, #calibration, #handEye, #motorConfig {color:white;background:#27474e;border:1px solid #476269}
+#manual:hover, #calibration:hover, #handEye:hover, #motorConfig:hover {background:#386069}
 #rs485Summary {color:#42585e;font-size:13px;background:#f4f8f8;border:1px solid #dbe4e4;border-radius:4px;padding:8px 10px}
 QAbstractSpinBox {padding-right:18px}
 QToolTip {background:white;color:#20383d}
@@ -44,7 +44,7 @@ QToolTip {background:white;color:#20383d}
    <property name="bottomMargin"><number>0</number></property>
    <item>
     <widget class="QWidget" name="bar" native="true">
-     <layout class="QHBoxLayout" name="headerLayout" stretch="0,0,1,0,0,0,0,0">
+     <layout class="QHBoxLayout" name="headerLayout" stretch="0,0,1,0,0,0,0,0,0">
       <property name="spacing"><number>12</number></property>
       <property name="leftMargin"><number>20</number></property>
       <property name="topMargin"><number>12</number></property>
@@ -57,6 +57,7 @@ QToolTip {background:white;color:#20383d}
       <item><widget class="QLabel" name="endpoint"><property name="text"><string>127.0.0.1</string></property></widget></item>
       <item><widget class="QPushButton" name="motorConfig"><property name="text"><string>  电机配置</string></property></widget></item>
       <item><widget class="QPushButton" name="calibration"><property name="text"><string>  相机标定</string></property></widget></item>
+      <item><widget class="QPushButton" name="handEye"><property name="text"><string>  手眼标定</string></property></widget></item>
       <item><widget class="QPushButton" name="manual"><property name="text"><string>  开发手册</string></property></widget></item>
      </layout>
     </widget>

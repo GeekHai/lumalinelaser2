@@ -12,6 +12,7 @@ namespace Ui { class Window; }
 
 namespace luma {
 class CalibrationDialog;
+class HandEyeDialog;
 class MotorDialog;
 class Window final : public QWidget {
 public:
@@ -52,6 +53,7 @@ private:
     std::vector<CenterlineAlgorithmInfo> availableAlgorithms;
     Status state;
     std::unique_ptr<CalibrationDialog> calibrationDialog;
+    std::unique_ptr<HandEyeDialog> handEyeDialog;
     std::unique_ptr<MotorDialog> motorDialog;
 };
 }
