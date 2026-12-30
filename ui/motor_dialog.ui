@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MotorDialog</class>
+ <widget class="QDialog" name="MotorDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>760</width><height>480</height></rect></property>
+  <property name="minimumSize"><size><width>700</width><height>440</height></size></property>
+  <property name="windowTitle"><string>电机配置</string></property>
+  <property name="styleSheet"><string notr="true">
+#MotorDialog {background:#edf2f3;color:#243b41;font:14px 'Microsoft YaHei UI'}
+#card {background:white;border:1px solid #d4e0e1;border-radius:6px}
+QPushButton,QAbstractSpinBox,QComboBox {background:white;border:1px solid #bdcecf;border-radius:4px;min-height:30px;padding:0 9px}
+QPushButton:hover,QAbstractSpinBox:focus,QComboBox:focus {border-color:#108878;background:#f1fbf9}
+QPushButton:disabled {color:#91a1a4;background:#eff3f3;border-color:#dce5e5}
+#applyConnect,#runScan,#confirmButton {background:#087b71;color:white;border-color:#087b71}
+#applyConnect:hover,#runScan:hover,#confirmButton:hover {background:#08665f}
+#applyConnect:disabled,#runScan:disabled,#confirmButton:disabled {color:#91a1a4;background:#eff3f3;border-color:#dce5e5}
+#statusValue {color:#126f68;font-weight:bold}
+#errorValue {color:#ae4c14;font-size:13px}
+#modeValue {color:#243b41;font-family:Consolas,'Microsoft YaHei UI'}
+  </string></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>16</number></property>
+   <property name="topMargin"><number>16</number></property>
+   <property name="rightMargin"><number>16</number></property>
+   <property name="bottomMargin"><number>16</number></property>
+   <item>
+    <widget class="QWidget" name="card" native="true">
+     <layout class="QFormLayout" name="formLayout">
+      <property name="horizontalSpacing"><number>24</number></property>
+      <property name="verticalSpacing"><number>10</number></property>
+      <property name="leftMargin"><number>18</number></property>
+      <property name="topMargin"><number>16</number></property>
+      <property name="rightMargin"><number>18</number></property>
+      <property name="bottomMargin"><number>16</number></property>
+      <item row="0" column="0"><widget class="QLabel" name="modeLabel"><property name="text"><string>控制模式</string></property></widget></item>
+      <item row="0" column="1"><widget class="QLabel" name="modeValue"><property name="text"><string>Single Loop Angle Control2 (0xA6)</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="portLabel"><property name="text"><string>串口</string></property></widget></item>
+      <item row="1" column="1">
+       <layout class="QHBoxLayout" name="portLayout" stretch="1,0">
+        <item><widget class="QComboBox" name="portCombo"/></item>
+        <item><widget class="QCheckBox" name="ch340Only"><property name="text"><string>仅显示 CH340</string></property><property name="checked"><bool>true</bool></property></widget></item>
+       </layout>
+      </item>
+      <item row="2" column="0"><widget class="QLabel" name="baudLabel"><property name="text"><string>波特率</string></property></widget></item>
+      <item row="2" column="1">
+       <widget class="QSpinBox" name="baudSpin">
+        <property name="minimum"><number>1</number></property>
+        <property name="maximum"><number>4000000</number></property>
+        <property name="singleStep"><number>9600</number></property>
+        <property name="value"><number>115200</number></property>
+       </widget>
+      </item>
+      <item row="3" column="0"><widget class="QLabel" name="addressLabel"><property name="text"><string>从站地址</string></property></widget></item>
+      <item row="3" column="1">
+       <widget class="QSpinBox" name="addressSpin">
+        <property name="minimum"><number>1</number></property>
+        <property name="maximum"><number>32</number></property>
+        <property name="value"><number>1</number></property>
+       </widget>
+      </item>
+      <item row="4" column="0"><widget class="QLabel" name="speedLabel"><property name="text"><string>速度（度/秒）</string></property></widget></item>
+      <item row="4" column="1">
+       <widget class="QDoubleSpinBox" name="speedSpin">
+        <property name="decimals"><number>2</number></property>
+        <property name="minimum"><double>0.010000000000000</double></property>
+        <property name="maximum"><double>3600.000000000000000</double></property>
+        <property name="singleStep"><double>5.000000000000000</double></property>
+        <property name="value"><double>90.000000000000000</double></property>
+        <property name="suffix"><string>  °/s</string></property>
+       </widget>
+      </item>
+      <item row="5" column="0"><widget class="QLabel" name="startLabel"><property name="text"><string>起始角度</string></property></widget></item>
+      <item row="5" column="1">
+       <widget class="QDoubleSpinBox" name="startSpin">
+        <property name="decimals"><number>2</number></property>
+        <property name="minimum"><double>0.000000000000000</double></property>
+        <property name="maximum"><double>360.000000000000000</double></property>
+        <property name="singleStep"><double>0.010000000000000</double></property>
+        <property name="value"><double>0.000000000000000</double></property>
+        <property name="suffix"><string>  °</string></property>
+       </widget>
+      </item>
+      <item row="6" column="0"><widget class="QLabel" name="endLabel"><property name="text"><string>终止角度</string></property></widget></item>
+      <item row="6" column="1">
+       <widget class="QDoubleSpinBox" name="endSpin">
+        <property name="decimals"><number>2</number></property>
+        <property name="minimum"><double>0.000000000000000</double></property>
+        <property name="maximum"><double>360.000000000000000</double></property>
+        <property name="singleStep"><double>0.010000000000000</double></property>
+        <property name="value"><double>360.000000000000000</double></property>
+        <property name="suffix"><string>  °</string></property>
+       </widget>
+      </item>
+      <item row="7" column="0"><widget class="QLabel" name="testLabel"><property name="text"><string>测试角度</string></property></widget></item>
+      <item row="7" column="1">
+       <widget class="QDoubleSpinBox" name="testSpin">
+        <property name="decimals"><number>2</number></property>
+        <property name="minimum"><double>0.000000000000000</double></property>
+        <property name="maximum"><double>360.000000000000000</double></property>
+        <property name="singleStep"><double>0.010000000000000</double></property>
+        <property name="value"><double>0.000000000000000</double></property>
+        <property name="suffix"><string>  °</string></property>
+       </widget>
+      </item>
+      <item row="8" column="0"><widget class="QLabel" name="statusLabel"><property name="text"><string>当前状态</string></property></widget></item>
+      <item row="8" column="1">
+       <layout class="QVBoxLayout" name="statusBox">
+        <property name="spacing"><number>4</number></property>
+        <item><widget class="QLabel" name="statusValue"><property name="text"><string>正在读取电机状态…</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item><widget class="QLabel" name="errorValue"><property name="text"><string/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="controlButtons">
+     <item><widget class="QPushButton" name="refreshPorts"><property name="text"><string>搜索串口</string></property></widget></item>
+     <item><widget class="QPushButton" name="applyConnect"><property name="text"><string>应用并连接</string></property></widget></item>
+     <item><widget class="QPushButton" name="disconnectButton"><property name="text"><string>断开</string></property></widget></item>
+     <item><widget class="QPushButton" name="testMove"><property name="text"><string>测试定位</string></property></widget></item>
+     <item><widget class="QPushButton" name="runScan"><property name="text"><string>运行扫描</string></property></widget></item>
+     <item><widget class="QPushButton" name="stopButton"><property name="text"><string>停止</string></property></widget></item>
+     <item><widget class="QPushButton" name="returnFast"><property name="text"><string>快速回初始位置</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="footerButtons">
+     <item><widget class="QPushButton" name="resetButton"><property name="text"><string>恢复服务端参数</string></property></widget></item>
+     <item><spacer name="footerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+     <item><widget class="QPushButton" name="confirmButton"><property name="text"><string>确定配置</string></property></widget></item>
+     <item><widget class="QPushButton" name="closeButton"><property name="text"><string>关闭</string></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

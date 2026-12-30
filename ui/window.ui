@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Window</class>
+ <widget class="QWidget" name="Window">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1180</width><height>760</height></rect></property>
+  <property name="minimumSize"><size><width>960</width><height>650</height></size></property>
+  <property name="windowTitle"><string>LumaLineSensor  |  双目线激光传感器</string></property>
+  <property name="styleSheet"><string notr="true">
+QWidget {color:#243b41;font:14px 'Microsoft YaHei UI'}
+#Window {background:#edf2f3}
+#bar {background:#162e34}
+#brand {font:bold 21px 'Segoe UI';color:white}
+#product {color:#b7c9cc}
+#connection {color:#73dec6;font-weight:bold}
+#endpoint {color:#c4d5d8;font:14px Consolas}
+#panel {background:white}
+#previewTitle, #cloudTitle, #cameraTitle, #motorTitle, #algorithmTitle {font-size:15px;font-weight:bold}
+#frameInfo, #frameRates, #cloudInfo, #source, #protocol {color:#597077;font-size:12px}
+#angle {color:#08776c;font:bold 15px Consolas}
+#message {color:#ae4c14;font-size:12px}
+#left, #right {background:#10191d}
+#cloud {background:#142126}
+#leftTag, #rightTag {color:white;background:rgba(14,30,34,205);font-size:12px;border-radius:3px;padding:4px 8px}
+#panelLine, #panelLine2, #footerLine {background:#dbe4e4}
+#panelScroll, #panelContent {background:white;border:0}
+QPushButton,QAbstractSpinBox,QComboBox {background:white;border:1px solid #c1cfd0;border-radius:4px;min-height:30px;padding:0 9px}
+QPushButton:hover,QAbstractSpinBox:focus,QComboBox:focus {border-color:#108878;background:#f1fbf9}
+QPushButton:pressed {background:#d7eeeb}
+#acquire, #sweep, #applyAlgorithm {background:#087b71;border-color:#087b71;color:white}
+#acquire:hover, #sweep:hover, #applyAlgorithm:hover {background:#08665f}
+QPushButton:disabled {color:#889b9e;background:#eff4f4;border-color:#e2eaea}
+#applyAlgorithm:disabled {color:#889b9e;background:#eff4f4;border-color:#e2eaea}
+#manual, #calibration, #motorConfig {color:white;background:#27474e;border:1px solid #476269}
+#manual:hover, #calibration:hover, #motorConfig:hover {background:#386069}
+#rs485Summary {color:#42585e;font-size:13px;background:#f4f8f8;border:1px solid #dbe4e4;border-radius:4px;padding:8px 10px}
+QAbstractSpinBox {padding-right:18px}
+QToolTip {background:white;color:#20383d}
+  </string></property>
+  <layout class="QVBoxLayout" name="mainLayout" stretch="0,1,0,0">
+   <property name="spacing"><number>0</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QWidget" name="bar" native="true">
+     <layout class="QHBoxLayout" name="headerLayout" stretch="0,0,1,0,0,0,0,0">
+      <property name="spacing"><number>12</number></property>
+      <property name="leftMargin"><number>20</number></property>
+      <property name="topMargin"><number>12</number></property>
+      <property name="rightMargin"><number>20</number></property>
+      <property name="bottomMargin"><number>12</number></property>
+      <item><widget class="QLabel" name="logo"><property name="minimumSize"><size><width>30</width><height>30</height></size></property></widget></item>
+      <item><widget class="QLabel" name="brand"><property name="text"><string>LumaLineSensor</string></property></widget></item>
+      <item><widget class="QLabel" name="product"><property name="text"><string>双目线激光</string></property></widget></item>
+      <item><widget class="QLabel" name="connection"><property name="text"><string>正在连接</string></property></widget></item>
+      <item><widget class="QLabel" name="endpoint"><property name="text"><string>127.0.0.1</string></property></widget></item>
+      <item><widget class="QPushButton" name="motorConfig"><property name="text"><string>  电机配置</string></property></widget></item>
+      <item><widget class="QPushButton" name="calibration"><property name="text"><string>  相机标定</string></property></widget></item>
+      <item><widget class="QPushButton" name="manual"><property name="text"><string>  开发手册</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="bodyLayout" stretch="1,0">
+     <property name="spacing"><number>0</number></property>
+     <item>
+      <layout class="QVBoxLayout" name="viewsLayout" stretch="0,0,1,0,0,1">
+       <property name="spacing"><number>10</number></property>
+       <property name="leftMargin"><number>20</number></property>
+       <property name="topMargin"><number>16</number></property>
+       <property name="rightMargin"><number>20</number></property>
+       <property name="bottomMargin"><number>18</number></property>
+       <item>
+        <layout class="QHBoxLayout" name="previewHeading" stretch="0,1,0">
+         <item><widget class="QLabel" name="previewIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+         <item><widget class="QLabel" name="previewTitle"><property name="text"><string>双目预览</string></property></widget></item>
+         <item><widget class="QLabel" name="frameInfo"><property name="text"><string>等待图像</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="frameRates"><property name="text"><string>采集 — / 预览 — / 绘制 — FPS</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="stereoLayout" stretch="1,1">
+         <property name="spacing"><number>10</number></property>
+         <item>
+          <widget class="luma::CameraView" name="left">
+           <layout class="QVBoxLayout" name="leftOverlay">
+            <property name="leftMargin"><number>10</number></property>
+            <property name="topMargin"><number>10</number></property>
+            <item alignment="Qt::AlignLeft|Qt::AlignTop"><widget class="QLabel" name="leftTag"><property name="text"><string>L   左相机</string></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="luma::CameraView" name="right">
+           <layout class="QVBoxLayout" name="rightOverlay">
+            <property name="leftMargin"><number>10</number></property>
+            <property name="topMargin"><number>10</number></property>
+            <item alignment="Qt::AlignLeft|Qt::AlignTop"><widget class="QLabel" name="rightTag"><property name="text"><string>R   右相机</string></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item><spacer name="viewGap">
+        <property name="orientation"><enum>Qt::Vertical</enum></property>
+        <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>0</width><height>4</height></size></property>
+       </spacer></item>
+       <item>
+        <layout class="QHBoxLayout" name="cloudHeading" stretch="0,0,1,0,0,0,0">
+         <item><widget class="QLabel" name="cloudIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+         <item><widget class="QLabel" name="cloudTitle"><property name="text"><string>点云视图</string></property></widget></item>
+         <item><widget class="QLabel" name="cloudInfo"><property name="text"><string>0 点    /    mm</string></property></widget></item>
+         <item><widget class="QPushButton" name="loadCalibration"><property name="text"><string>导入标定</string></property></widget></item>
+         <item><widget class="QPushButton" name="resetCloudView"><property name="text"><string>复位视角</string></property></widget></item>
+         <item><widget class="QPushButton" name="clearCloud"><property name="text"><string>清空</string></property></widget></item>
+         <item><widget class="QPushButton" name="saveCloud"><property name="enabled"><bool>false</bool></property><property name="text"><string>保存点云</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="luma::CloudView" name="cloud"/></item>
+      </layout>
+     </item>
+     <item>
+      <widget class="QWidget" name="panel" native="true">
+       <property name="minimumSize"><size><width>310</width><height>0</height></size></property>
+       <property name="maximumSize"><size><width>310</width><height>16777215</height></size></property>
+       <layout class="QVBoxLayout" name="panelOuterLayout">
+        <property name="spacing"><number>0</number></property>
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <item>
+         <widget class="QScrollArea" name="panelScroll">
+          <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+          <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+          <property name="widgetResizable"><bool>true</bool></property>
+          <widget class="QWidget" name="panelContent">
+           <layout class="QVBoxLayout" name="panelLayout">
+        <property name="spacing"><number>10</number></property>
+        <property name="leftMargin"><number>18</number></property>
+        <property name="topMargin"><number>16</number></property>
+        <property name="rightMargin"><number>18</number></property>
+        <property name="bottomMargin"><number>16</number></property>
+        <item>
+         <layout class="QHBoxLayout" name="cameraHeading" stretch="0,1">
+          <item><widget class="QLabel" name="cameraIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+          <item><widget class="QLabel" name="cameraTitle"><property name="text"><string>相机配置</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QFormLayout" name="cameraForm">
+          <property name="horizontalSpacing"><number>38</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="exposureLabel"><property name="text"><string>曝光时间</string></property><property name="buddy"><cstring>exposure</cstring></property></widget></item>
+          <item row="0" column="1">
+           <widget class="QSpinBox" name="exposure">
+            <property name="minimumSize"><size><width>150</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>150</width><height>16777215</height></size></property>
+            <property name="suffix"><string>  μs</string></property>
+            <property name="minimum"><number>100</number></property>
+            <property name="maximum"><number>20000</number></property>
+            <property name="singleStep"><number>100</number></property>
+            <property name="value"><number>4000</number></property>
+           </widget>
+          </item>
+          <item row="1" column="0"><widget class="QLabel" name="gainLabel"><property name="text"><string>模拟增益</string></property><property name="buddy"><cstring>gain</cstring></property></widget></item>
+          <item row="1" column="1">
+           <widget class="QSpinBox" name="gain">
+            <property name="minimumSize"><size><width>150</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>150</width><height>16777215</height></size></property>
+            <property name="suffix"><string>  dB</string></property>
+            <property name="maximum"><number>24</number></property>
+            <property name="value"><number>3</number></property>
+           </widget>
+          </item>
+          <item row="2" column="0"><widget class="QLabel" name="fpsLabel"><property name="text"><string>采集帧率</string></property><property name="buddy"><cstring>fps</cstring></property></widget></item>
+          <item row="2" column="1">
+           <widget class="QSpinBox" name="fps">
+            <property name="minimumSize"><size><width>150</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>150</width><height>16777215</height></size></property>
+            <property name="suffix"><string>  fps</string></property>
+            <property name="minimum"><number>1</number></property>
+            <property name="maximum"><number>90</number></property>
+            <property name="value"><number>20</number></property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="cameraButtons" stretch="1,0,0">
+          <item><widget class="QPushButton" name="acquire">
+           <property name="enabled"><bool>false</bool></property>
+           <property name="text"><string>连接中</string></property>
+          </widget></item>
+          <item><widget class="QPushButton" name="applyCamera">
+           <property name="enabled"><bool>false</bool></property>
+           <property name="text"><string> 应用</string></property>
+          </widget></item>
+          <item><widget class="QPushButton" name="resetCamera">
+           <property name="enabled"><bool>false</bool></property>
+           <property name="minimumSize"><size><width>34</width><height>0</height></size></property>
+           <property name="maximumSize"><size><width>34</width><height>16777215</height></size></property>
+           <property name="toolTip"><string>撤销未应用的更改</string></property>
+          </widget></item>
+         </layout>
+        </item>
+        <item><spacer name="beforeLine">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>0</width><height>6</height></size></property>
+        </spacer></item>
+        <item><widget class="QFrame" name="panelLine"><property name="maximumSize"><size><width>16777215</width><height>1</height></size></property><property name="minimumSize"><size><width>0</width><height>1</height></size></property></widget></item>
+        <item><spacer name="afterLine">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>0</width><height>6</height></size></property>
+        </spacer></item>
+        <item>
+         <layout class="QHBoxLayout" name="motorHeading" stretch="0,1,0">
+          <item><widget class="QLabel" name="motorIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+          <item><widget class="QLabel" name="motorTitle"><property name="text"><string>振镜电机</string></property></widget></item>
+          <item><widget class="QLabel" name="angle"><property name="text"><string>0.00°</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QFormLayout" name="motorForm">
+          <property name="horizontalSpacing"><number>38</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="amplitudeLabel"><property name="text"><string>单侧摆幅</string></property><property name="buddy"><cstring>amplitude</cstring></property></widget></item>
+          <item row="0" column="1">
+           <widget class="QDoubleSpinBox" name="amplitude">
+            <property name="minimumSize"><size><width>150</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>150</width><height>16777215</height></size></property>
+            <property name="suffix"><string>  °</string></property>
+            <property name="minimum"><double>1.000000</double></property>
+            <property name="maximum"><double>20.000000</double></property>
+            <property name="singleStep"><double>0.500000</double></property>
+            <property name="value"><double>8.000000</double></property>
+           </widget>
+          </item>
+          <item row="1" column="0"><widget class="QLabel" name="frequencyLabel"><property name="text"><string>摆动频率</string></property><property name="buddy"><cstring>frequency</cstring></property></widget></item>
+          <item row="1" column="1">
+           <widget class="QDoubleSpinBox" name="frequency">
+            <property name="minimumSize"><size><width>150</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>150</width><height>16777215</height></size></property>
+            <property name="suffix"><string>  Hz</string></property>
+            <property name="minimum"><double>0.050000</double></property>
+            <property name="maximum"><double>5.000000</double></property>
+            <property name="singleStep"><double>0.050000</double></property>
+            <property name="value"><double>0.250000</double></property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="rs485Summary">
+          <property name="visible"><bool>false</bool></property>
+          <property name="wordWrap"><bool>true</bool></property>
+          <property name="text"><string>RS485 未连接</string></property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="motorButtons" stretch="1,0,0">
+          <item><widget class="QPushButton" name="sweep">
+           <property name="enabled"><bool>false</bool></property>
+           <property name="text"><string>连接中</string></property>
+          </widget></item>
+          <item><widget class="QPushButton" name="applyMotor">
+           <property name="enabled"><bool>false</bool></property>
+           <property name="text"><string> 应用</string></property>
+          </widget></item>
+          <item><widget class="QPushButton" name="resetMotor">
+           <property name="enabled"><bool>false</bool></property>
+           <property name="minimumSize"><size><width>34</width><height>0</height></size></property>
+           <property name="maximumSize"><size><width>34</width><height>16777215</height></size></property>
+           <property name="toolTip"><string>撤销未应用的更改</string></property>
+          </widget></item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="rs485Actions" stretch="1,1">
+          <item><widget class="QPushButton" name="returnMotorFast">
+           <property name="visible"><bool>false</bool></property>
+           <property name="text"><string>快速回初始位</string></property>
+          </widget></item>
+          <item><widget class="QPushButton" name="openMotorConfig">
+           <property name="visible"><bool>false</bool></property>
+           <property name="text"><string>详细配置…</string></property>
+          </widget></item>
+         </layout>
+        </item>
+        <item><spacer name="beforeLine2">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>0</width><height>4</height></size></property>
+        </spacer></item>
+        <item><widget class="QFrame" name="panelLine2"><property name="maximumSize"><size><width>16777215</width><height>1</height></size></property><property name="minimumSize"><size><width>0</width><height>1</height></size></property></widget></item>
+        <item><spacer name="afterLine2">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>0</width><height>4</height></size></property>
+        </spacer></item>
+        <item>
+         <layout class="QHBoxLayout" name="algorithmHeading" stretch="0,1">
+          <item><widget class="QLabel" name="algorithmIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+          <item><widget class="QLabel" name="algorithmTitle"><property name="text"><string>中心线算法</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QFormLayout" name="algorithmForm">
+          <property name="horizontalSpacing"><number>20</number></property>
+          <item row="0" column="0"><widget class="QLabel" name="algorithmLabel"><property name="text"><string>提取算法</string></property><property name="buddy"><cstring>algorithmCombo</cstring></property></widget></item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="algorithmCombo">
+            <property name="minimumSize"><size><width>155</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>155</width><height>16777215</height></size></property>
+           </widget>
+          </item>
+          <item row="1" column="0"><widget class="QLabel" name="thresholdLabel"><property name="text"><string>灰度阈值</string></property><property name="buddy"><cstring>grayThreshold</cstring></property></widget></item>
+          <item row="1" column="1">
+           <widget class="QSpinBox" name="grayThreshold">
+            <property name="minimumSize"><size><width>155</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>155</width><height>16777215</height></size></property>
+            <property name="minimum"><number>0</number></property>
+            <property name="maximum"><number>255</number></property>
+            <property name="value"><number>40</number></property>
+           </widget>
+          </item>
+          <item row="2" column="0"><widget class="QLabel" name="kernelLabel"><property name="text"><string>高斯平滑核</string></property><property name="buddy"><cstring>gaussianKernel</cstring></property></widget></item>
+          <item row="2" column="1">
+           <widget class="QComboBox" name="gaussianKernel">
+            <property name="minimumSize"><size><width>155</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>155</width><height>16777215</height></size></property>
+           </widget>
+          </item>
+          <item row="3" column="0"><widget class="QLabel" name="minPixelsLabel"><property name="text"><string>最少亮像素</string></property><property name="buddy"><cstring>minBrightPixels</cstring></property></widget></item>
+          <item row="3" column="1">
+           <widget class="QSpinBox" name="minBrightPixels">
+            <property name="minimumSize"><size><width>155</width><height>0</height></size></property>
+            <property name="maximumSize"><size><width>155</width><height>16777215</height></size></property>
+            <property name="minimum"><number>1</number></property>
+            <property name="maximum"><number>1000</number></property>
+            <property name="value"><number>1</number></property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="algorithmButtons" stretch="1,0">
+          <item><widget class="QPushButton" name="applyAlgorithm">
+           <property name="enabled"><bool>false</bool></property>
+           <property name="text"><string> 应用算法配置</string></property>
+          </widget></item>
+          <item><widget class="QPushButton" name="resetAlgorithm">
+           <property name="enabled"><bool>false</bool></property>
+           <property name="minimumSize"><size><width>34</width><height>0</height></size></property>
+           <property name="maximumSize"><size><width>34</width><height>16777215</height></size></property>
+           <property name="toolTip"><string>撤销未应用的更改</string></property>
+          </widget></item>
+         </layout>
+        </item>
+        <item><spacer name="panelStretch">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>0</width><height>20</height></size></property>
+        </spacer></item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item><widget class="QFrame" name="footerLine"><property name="maximumSize"><size><width>16777215</width><height>1</height></size></property><property name="minimumSize"><size><width>0</width><height>1</height></size></property></widget></item>
+   <item>
+    <layout class="QHBoxLayout" name="footerLayout" stretch="0,0,1,0">
+     <property name="leftMargin"><number>18</number></property>
+     <property name="topMargin"><number>7</number></property>
+     <property name="rightMargin"><number>18</number></property>
+     <property name="bottomMargin"><number>7</number></property>
+     <item><widget class="QLabel" name="activityIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+     <item><widget class="QLabel" name="source"><property name="text"><string>模拟设备</string></property></widget></item>
+     <item><widget class="QLabel" name="message"><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+     <item><widget class="QLabel" name="protocol"><property name="text"><string>JSON-RPC 2.0    /    HTTP</string></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>luma::CameraView</class>
+   <extends>QWidget</extends>
+   <header location="local">views.hpp</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>luma::CloudView</class>
+   <extends>QWidget</extends>
+   <header location="local">views.hpp</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

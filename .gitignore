@@ -1,0 +1,15 @@
+/build/
+/build_msvc/
+/dist/
+/.qtcreator/
+/.vs/
+*.user
+*.pdb
+*.ilk
+*.obj
+/docs/learning/sources.js
+/docs/v7_algorithm/
+/docs/v9_slides/
+/third_party/onnxruntime/
+__pycache__/
+*.pyc

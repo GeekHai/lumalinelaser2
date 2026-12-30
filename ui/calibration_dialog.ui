@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>CalibrationDialog</class>
+ <widget class="QDialog" name="CalibrationDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1040</width><height>740</height></rect></property>
+  <property name="minimumSize"><size><width>900</width><height>650</height></size></property>
+  <property name="windowTitle"><string>相机标定</string></property>
+  <property name="styleSheet"><string notr="true">
+#CalibrationDialog {background:#edf2f3;color:#243b41;font:14px 'Microsoft YaHei UI'}
+QPushButton,QAbstractSpinBox,QComboBox {background:white;border:1px solid #bdcecf;border-radius:4px;min-height:30px;padding:0 8px}
+QPushButton:disabled {color:#91a1a4;background:#eff3f3}
+#capture,#solve {background:#087b71;color:white;border-color:#087b71}
+#capture:disabled,#solve:disabled {color:#91a1a4;background:#eff3f3;border-color:#bdcecf}
+#result {background:white;padding:10px}
+#status {color:#126f68}
+  </string></property>
+  <layout class="QVBoxLayout" name="layout" stretch="0,0,1,0,0">
+   <property name="spacing"><number>10</number></property>
+   <item>
+    <layout class="QGridLayout" name="settings">
+     <item row="0" column="0"><widget class="QLabel" name="modeLabel"><property name="text"><string>标定模式</string></property></widget></item>
+     <item row="0" column="1"><widget class="QComboBox" name="mode">
+      <item><property name="text"><string>双目</string></property></item>
+      <item><property name="text"><string>单目 · 左相机</string></property></item>
+      <item><property name="text"><string>单目 · 右相机</string></property></item>
+     </widget></item>
+     <item row="0" column="2"><widget class="QLabel" name="patternLabel"><property name="text"><string>标定板类型</string></property></widget></item>
+     <item row="0" column="3"><widget class="QComboBox" name="pattern">
+      <item><property name="text"><string>棋盘格</string></property></item>
+      <item><property name="text"><string>对称圆点阵</string></property></item>
+      <item><property name="text"><string>非对称圆点阵</string></property></item>
+     </widget></item>
+     <item row="1" column="0"><widget class="QLabel" name="columnsLabel"><property name="text"><string>特征点列数</string></property></widget></item>
+     <item row="1" column="1"><widget class="QSpinBox" name="columns"><property name="minimum"><number>2</number></property><property name="maximum"><number>30</number></property><property name="value"><number>9</number></property></widget></item>
+     <item row="1" column="2"><widget class="QLabel" name="rowsLabel"><property name="text"><string>特征点行数</string></property></widget></item>
+     <item row="1" column="3"><widget class="QSpinBox" name="rows"><property name="minimum"><number>2</number></property><property name="maximum"><number>30</number></property><property name="value"><number>6</number></property></widget></item>
+     <item row="2" column="0"><widget class="QLabel" name="spacingLabel"><property name="text"><string>特征点间距</string></property></widget></item>
+     <item row="2" column="1"><widget class="QDoubleSpinBox" name="spacing"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.010000000000000</double></property><property name="maximum"><double>1000.000000000000000</double></property><property name="value"><double>40.000000000000000</double></property><property name="suffix"><string> mm</string></property></widget></item>
+     <item row="2" column="2"><widget class="QLabel" name="samplesLabel"><property name="text"><string>目标样本数</string></property></widget></item>
+     <item row="2" column="3"><widget class="QSpinBox" name="samples"><property name="minimum"><number>3</number></property><property name="maximum"><number>100</number></property><property name="value"><number>12</number></property></widget></item>
+     <item row="3" column="0" colspan="4"><widget class="QPushButton" name="configure"><property name="text"><string>应用配置并清空样本</string></property></widget></item>
+    </layout>
+   </item>
+   <item><layout class="QVBoxLayout" name="previewHeader">
+    <item><widget class="QLabel" name="status"><property name="text"><string>正在读取标定状态</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+    <item><layout class="QHBoxLayout" name="previewToolbar" stretch="0,1">
+     <item><widget class="QTabBar" name="viewTabs"><property name="expanding"><bool>false</bool></property></widget></item>
+     <item><widget class="QLabel" name="previewStatus"><property name="text"><string>正在读取相机画面</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+    </layout></item>
+   </layout></item>
+   <item>
+    <layout class="QHBoxLayout" name="previewLayout" stretch="1,1">
+     <item><widget class="luma::CameraView" name="left"><property name="minimumSize"><size><width>200</width><height>220</height></size></property></widget></item>
+     <item><widget class="luma::CameraView" name="right"><property name="minimumSize"><size><width>200</width><height>220</height></size></property></widget></item>
+    </layout>
+   </item>
+   <item><widget class="QPlainTextEdit" name="result"><property name="readOnly"><bool>true</bool></property><property name="maximumHeight"><number>145</number></property><property name="placeholderText"><string>标定结果</string></property></widget></item>
+   <item>
+    <layout class="QHBoxLayout" name="actions">
+     <item><widget class="QPushButton" name="capture"><property name="text"><string>采集当前帧</string></property></widget></item>
+     <item><widget class="QPushButton" name="remove"><property name="text"><string>删除最后一组</string></property></widget></item>
+     <item><widget class="QPushButton" name="clear"><property name="text"><string>清空</string></property></widget></item>
+     <item><widget class="QPushButton" name="solve"><property name="text"><string>开始标定</string></property></widget></item>
+     <item><widget class="QPushButton" name="load"><property name="text"><string>导入 YAML</string></property></widget></item>
+     <item><widget class="QPushButton" name="save"><property name="text"><string>导出 YAML</string></property></widget></item>
+     <item><widget class="QPushButton" name="close"><property name="text"><string>关闭</string></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets><customwidget><class>luma::CameraView</class><extends>QWidget</extends><header>views.hpp</header><container>1</container></customwidget></customwidgets>
+ <resources/>
+ <connections/>
+</ui>

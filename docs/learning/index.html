@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LumaLineSensor · 离线学习手册</title>
+<style>
+*{box-sizing:border-box;letter-spacing:0}
+:root{font:15px/1.7 "Microsoft YaHei UI",sans-serif;color:#223639;background:#eef3f3;--line:#d8e3e3;--ink:#106c66;--muted:#5b7074}
+body,h1,h2,h3,p,ol,pre{margin:0}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{border:0;background:transparent}
+button:hover,a:hover{color:var(--ink);background:#ecf6f4}
+header{background:#173338;color:white}
+header>div,main{max-width:1520px;margin:auto;display:flex;gap:28px;padding:22px 32px}
+header>div{align-items:center}
+h1{font-size:22px}
+header p{color:#bdd3d4;font-size:13px}
+.meter{margin-left:auto;width:185px;font-size:13px;color:#cfe3e1}
+progress{display:block;width:100%;height:9px;accent-color:#6be0bb;margin-top:6px}
+main{align-items:flex-start}
+aside,article{background:white;border:1px solid var(--line);min-width:0}
+aside{flex:0 0 266px;padding:18px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+aside h2{font-size:16px}
+aside a,aside button{display:block;width:100%;text-align:left;padding:4px 8px;text-decoration:none;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+aside details{padding-left:10px}
+aside summary{padding:4px 0;font-weight:bold;font-size:14px}
+aside details details{border-left:1px solid var(--line)}
+aside details button{font:13px/1.6 Consolas,monospace}
+input[type=search]{width:100%;padding:6px 9px;border-radius:4px;border:1px solid #bfcece;margin:12px 0;font-size:14px}
+aside nav{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+article{flex:1}
+section{padding:24px 30px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+h2{font-size:19px}
+h3{font-size:16px;margin-top:18px}
+section p,section ol{margin-top:9px}
+section ol{padding-left:24px}
+section p,li{color:#42585e}
+code,pre,.filename{font:14px/1.65 Consolas,"Microsoft YaHei UI",monospace}
+code{color:#096760;overflow-wrap:anywhere}
+pre{overflow:auto;white-space:pre;background:#f1f6f6;padding:14px 18px;border-left:3px solid #26897d;margin:12px 0}
+.small{font-size:13px;color:var(--muted)}
+.flow{display:flex;align-items:stretch;gap:10px;margin:16px 0}
+.flow div{flex:1;padding:12px;background:#edf6f4;border-top:3px solid #29847d;font-size:13px}
+.flow div:last-child{background:#f9f5eb;border-color:#c78c34}
+.flow strong{display:block;font-size:15px;margin-bottom:4px}
+.flow b{align-self:center;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 8px}
+.tabs button,dialog button{border:1px solid var(--line);padding:4px 12px;font-size:14px;border-radius:4px}
+.tabs [aria-pressed=true]{color:white;background:#106e67;border-color:#106e67}
+#route button{display:grid;width:100%;text-align:left;grid-template-columns:30px minmax(170px,33%) 1fr;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.filename{font-weight:bold;color:var(--ink);overflow-wrap:anywhere}
+.num{font:14px Consolas;color:#809495}
+.read .num,.read.filename{color:var(--ink)}
+.read .num:before,#tree button.read:before{content:"✓ ";color:#10897b}
+.scroll{overflow:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+td,th{padding:9px 11px;border-bottom:1px solid var(--line)}
+th{background:#f0f5f5}
+section summary{color:var(--ink);font-weight:bold;padding:9px 0}
+section details{border-bottom:1px solid var(--line);padding-bottom:4px}
+section details p{margin:0 0 10px 18px}
+dialog{width:min(1420px,96%);max-width:96%;height:90vh;padding:0;border:0;color:inherit}
+dialog::backdrop{background:#10232699}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:15px 20px;border-bottom:1px solid var(--line)}
+.tools h2{font: bold 17px Consolas;overflow-wrap:anywhere;margin-right:auto}
+.tools button:disabled{opacity:.4;cursor:default}
+.reader{display:grid;grid-template-columns:minmax(240px,25%) 1fr;min-height:0;flex:1}
+dialog[open]{display:flex;flex-direction:column}
+.notes{padding:22px;overflow:auto}
+.notes p{margin:6px 0 20px}
+#source{margin:0;border:0;min-width:0;background:#152b30;color:#edf5f5;font-size:14px;tab-size:4}
+#source span{display:block}
+#source span:hover{background:#25454b}
+#source span:before{content:attr(data-line);display:inline-block;width:40px;margin-right:16px;text-align:right;color:#82a6aa;user-select:none}
+@media(max-width:950px){main,header>div{padding:14px;gap:14px}aside{flex-basis:220px;padding:12px}section{padding:18px}.flow{gap:5px}.flow div{padding:7px}}
+@media(max-width:760px){main,header>div{display:block}aside{position:static;margin-bottom:12px;max-height:290px}.meter{margin:8px 0 0}.flow{display:grid}.flow b{display:none}h1{font-size:19px}#route button{grid-template-columns:28px minmax(0,1fr);gap:6px}#route .small{grid-column:2}.reader{display:flex;flex-direction:column}.notes{max-height:30%;padding:12px}#source{flex:1}.tools h2{width:100%}table{min-width:600px}}
+</style>
+</head>
+<body>
+<header><div>
+  <div><h1>LumaLineSensor · 离线学习手册</h1><p>固定相机与摆动线激光　/　Windows x64　/　大恒或模拟相机，控越 RS485 或模拟振镜</p></div>
+  <div class="meter">学习进度　<span id="count"></span><progress id="progress" value="0" max="20"></progress></div>
+</div></header>
+<main>
+<aside>
+  <nav><h2>手册目录</h2>
+    <a href="#start">01　运行与线程</a><a href="#files">02　源码阅读</a>
+    <a href="#sdk">03　买家接入 SDK</a><a href="#api">04　RPC 方法与参数</a>
+    <a href="#hardware">05　硬件与算法扩展</a><a href="#build">06　编译与验收</a>
+    <a href="#faq">07　常见问题</a><a href="#source-questions">08　源码理解</a>
+    <a href="#preview-performance">09　90 FPS 预览</a>
+    <a href="#camera-calibration">10　单目／双目标定</a>
+    <a href="#rs485-motor">11　RS485 扫描电机</a>
+    <a href="#line-reconstruction">12　解耦中心线与三维重建</a>
+    <a href="#capture-tool">13　专用高速采图软件</a>
+  </nav>
+  <h2>项目文件</h2>
+  <input id="search" type="search" placeholder="搜索文件、接口或功能" aria-label="搜索项目文件">
+  <div id="tree"></div>
+</aside>
+<article>
+<section id="start">
+  <h2>01　一个程序，两种调用入口</h2>
+  <p>双击发布目录中的 <code>bin/LumaLineSensor.exe</code>。窗口右上角显示“RPC 在线”后，Qt 界面和买家程序都能通过 SDK 操作同一对相机和同一个振镜。关闭主窗口，服务也随之退出，不需要另开 LumaService。</p>
+  <div class="flow">
+    <div><strong>Qt 主线程</strong>Window 绘制与交互<br>异步提交 SDK 调用</div><b>↔</b>
+    <div><strong>RPC 服务</strong>监听线程接收连接<br>4 个请求工作线程解析分发</div><b>↔</b>
+    <div><strong>设备工作线程</strong>Engine 串行操作设备<br>采集、算法入口与快照</div>
+  </div>
+  <p>买家代码直接从中间一层进入。界面同时只保留一个进行中的 RPC 请求；高帧率模式下，请求完成后立即异步取下一份快照，同时绘制当前图像。低帧率按配置取帧周期调度，暂停或请求失败时约每 100 ms 检查一次。同步 SDK 请求交给 QtConcurrent 线程池执行；SDK 按调用线程复用 HTTP 连接，服务端用 4 个请求工作线程服务并发客户。因此图中表示三个主要职责单元，实际线程数更多。</p>
+  <p class="small">模拟模式下，点击“暂停摆动”，合成光线回到中心而帧号继续变化；点击“暂停采集”，最后一帧保留。界面调整的曝光、增益和振镜参数仅在本次运行有效；相机来源则由启动配置文件决定。</p>
+</section>
+<section id="files">
+  <h2>02　按调用顺序读源码</h2>
+  <p id="edition" class="small"></p>
+  <div class="tabs" id="tabs"></div><div id="route"></div>
+</section>
+<section id="sdk">
+  <h2>03　买家如何二次开发</h2>
+  <p>主机运行完整的 <code>bin</code> 目录。客户项目需要完整的 <code>sdk/include</code> 文件夹（LumaSensor.hpp 及其包含的 LumaCalibration.hpp、LumaMotor.hpp）、<code>sdk/lib/LumaClient.lib</code>，以及 Windows 系统库 <code>ws2_32</code> 和 <code>crypt32</code>。客户端没有 Qt、Qt SerialPort、相机厂商 SDK、PCL 或 OpenCV 依赖。使用与发布库兼容的 MSVC x64、C++17、Release /MD 和迭代器调试级别，避免跨版本传递不兼容的 STL 对象。OpenCV 与 Qt SerialPort 只在服务端使用，不进入买家 SDK 的头文件接口。</p>
+  <h3>运行只读客户示例</h3>
+  <p>在发布目录 <code>dist</code> 里打开 PowerShell，保留主窗口运行，执行 <code>.\bin\customer.exe 127.0.0.1 18686</code>。主工程已编译此示例。若要验证买家使用交付 SDK 的独立编译流程，再执行：</p>
+  <pre>cmake -S sdk/examples -B customer -G "Visual Studio 16 2019" -A x64
+cmake --build customer --config Release
+.\customer\Release\customer.exe 127.0.0.1 18686</pre>
+  <p>示例调用 <code>sensor.status</code>；采集时还调用 <code>sensor.preview</code>，按同一快照打印状态和帧。<code>source=daheng</code> 仅表示已选大恒，<code>state=acquiring</code> 表示采集中，<code>fps</code> 是配置的取帧频率而非实测帧率。单目时 <code>right=0</code>。<code>rpc=online</code> 且 <code>state=fault</code> 时下一行给出原因，退出码为 2；请求失败返回 1；采集或正常暂停返回 0。</p>
+  <h3>在自己的 C++ 应用里调整参数</h3>
+  <pre>#include &lt;LumaSensor.hpp&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    try {
+        luma::Client sensor;
+        auto config = sensor.status().camera;
+        config.exposureUs = 3500;
+        sensor.configureCamera(config);
+        sensor.configureMotor({6.0, 0.5});
+        sensor.setAcquiring(true);
+        sensor.setSweeping(true);
+        auto p = sensor.preview();
+        std::cout &lt;&lt; p.frame.sequence &lt;&lt; " " &lt;&lt; p.frame.left.size();
+    } catch (const std::exception &amp;e) {
+        std::cerr &lt;&lt; e.what();
+        return 1;
+    }
+}</pre>
+  <p>每个方法都是同步请求，网络错误或参数不合法会抛出异常。设置成功代表配置已提交，下一次曝光才会体现新值。需要新图时，记录配置成功后的帧号，带超时等待更大的 <code>sequence</code>。多个调用者共享状态，后提交的同组参数覆盖前一次。</p>
+  <h3>跨电脑调用</h3>
+  <p>默认只监听回环地址。确需局域网访问时，在主机启动前将 <code>LUMA_BIND</code> 设为主机实际网卡 IPv4 地址，将 <code>LUMA_TOKEN</code> 设为至少 24 字节的随机密钥。客户端传入 <code>luma::Client("主机IP", 18686, token)</code>；示例程序从同名环境变量读取密钥。端口可用 <code>LUMA_PORT</code> 指定，客户也要传相同端口。</p>
+  <p>传输为明文 HTTP，令牌不是加密。仅在隔离、可信网络或加密隧道内使用；限制防火墙来源。当前没有用户分级、独占控制或硬实时保证。</p>
+</section>
+<section id="api">
+  <h2>04　JSON-RPC 2.0 方法表</h2>
+  <p>地址 <code>http://127.0.0.1:18686/jsonrpc</code>。HTTP POST，<code>Content-Type: application/json</code>。配置令牌后添加 <code>Authorization: Bearer &lt;token&gt;</code>。每次发送一个带 id 的方法调用；不使用批处理或通知。无参方法省略 params。</p>
+  <div class="scroll"><table><thead><tr><th>SDK 方法</th><th>RPC 名称</th><th>请求参数与返回值</th></tr></thead><tbody>
+    <tr><td>status()</td><td>sensor.status</td><td>无参。返回参数、采集和摆动状态、实时角度、帧号、设备名、算法状态和故障。</td></tr>
+    <tr><td>configureCamera(c)</td><td>camera.configure</td><td>整数 exposureUs 100 至 20000、gainDb 0 至 24、fps 1 至 90。曝光 × 帧率不能超过 1000000。fps 是软件取帧目标，不是硬件实际帧率读数。成功返回 true。</td></tr>
+    <tr><td>configureMotor(m)</td><td>motor.configure</td><td>amplitudeDeg 单侧角度 1 至 20，frequencyHz 频率 0.05 至 5。模拟器重置相位。成功返回 true。</td></tr>
+    <tr><td>setAcquiring(on)</td><td>camera.enable</td><td>enabled 布尔值。停止采集不改变振镜开关。成功返回 true。</td></tr>
+    <tr><td>setSweeping(on)</td><td>motor.enable</td><td>enabled 布尔值。模拟停止后角度为零。成功返回 true。</td></tr>
+    <tr><td>preview()</td><td>sensor.preview</td><td>无参。返回 status、frame、cloud。左右图在网络中为 Base64，SDK 解码为连续 Gray8 数组。</td></tr>
+    <tr><td>preview(maxWidth)</td><td>sensor.previewScaled</td><td>整数 maxWidth 160 至 1920。等比例缩小预览，原图较小时不放大；不改变采集 ROI 或点云。SDK 传入 0 时改用原图接口。</td></tr>
+  </tbody></table></div>
+  <pre>{"jsonrpc":"2.0","id":7,"method":"motor.configure",
+ "params":{"amplitudeDeg":8,"frequencyHz":0.25}}
+
+{"jsonrpc":"2.0","id":7,"result":true}</pre>
+  <p><code>frame.angleDeg</code> 是这对图采集时的角度；<code>status.angleDeg</code> 是读取状态时的角度。暂停后两者可能不同。图像像素索引是 <code>y * width + x</code>，左上为原点。点云使用毫米，元素为 x、y、z 浮点数。</p>
+  <p class="small">默认值：4000 μs、3 dB、20 fps、±8°、0.25 Hz。采集定时器按毫秒取整。SDK 读取的是最新快照，不是逐帧存档；不保证界面帧率等于相机帧率。</p>
+</section>
+<section id="hardware">
+  <h2>05　如何接真实硬件与算法</h2>
+  <h3>大恒 Galaxy 相机</h3>
+  <p>编辑正在运行的 <code>LumaLineSensor.exe</code> 旁的 <code>config/camera.ini</code>（发布版是 <code>dist/bin/config/camera.ini</code>，Qt Creator 使用当前构建套件输出目录）。配置由服务读取，客户电脑不需要此文件。修改后重启主程序，无需重新编译。界面和 SDK 都不再支持热切换，原 <code>camera.select</code> 已移除。</p>
+  <p><code>camera.ini</code> 是 Windows 常见的 INI 格式配置文件，不是 C++ 源代码，也不需要编译。程序启动时由 <code>Engine::initialize()</code> 读取 <code>[camera]</code> 节下的配置：<code>source=daheng</code> 打开大恒适配器，<code>source=simulator</code> 创建模拟相机；<code>leftSerial</code> 和 <code>rightSerial</code> 用于固定左右相机的序列号。它解决的是“启动时选择哪套设备”的问题，修改后重启程序即可生效。</p>
+  <pre>[camera]
+source=daheng
+leftSerial=
+rightSerial=</pre>
+  <p><code>daheng</code> 是交付默认值；仅需仿真时改为 <code>simulator</code>。序列号都留空时，一台作左目，两台按序列号排序；超过两台需明确指定。只填 leftSerial 表示仅打开该台；指定双目时填写两个不同序列号。以前的 SN 环境变量不再读取。配置模板仅在构建或安装目录还没有活动文件时复制。</p>
+  <p>设备线程通过 <code>third_party/daheng</code> 的 Galaxy 运行库枚举并打开相机，采集 Mono8/Bayer8，再将帧复制为 Gray8 后归还 SDK 缓冲区。未发现设备、驱动失败或断流时，UI 和 RPC 仍可查询原因，不会回退模拟相机。首次打开失败时，检查配置、Galaxy 驱动与设备占用，排除后重启程序重新枚举。</p>
+  <p class="small">当前已实现图像采集、Qt 预览、单目／双目相机标定、控越 RS485 扫描电机适配，以及解耦的中心线提取、双目三角测量实时点云重建与 PCD/PLY 导出。</p>
+  <ol>
+    <li><b>固定双目：</b>实现 <code>IStereoCamera</code> 的 configure、start、capture、stop。适配层负责左右同步、像素格式和厂商缓冲区生命周期。返回同尺寸连续 Gray8 数据；示例的合成纹理不能用来评估标定精度。</li>
+    <li><b>独立振镜：</b>实现 <code>IMotor</code>。只有激光投射方向随时间变化，相机外参不动。真实驱动应有超时、限位与故障处理，按硬件反馈同步曝光时间和角度，不要把指令角度当作测量值。</li>
+    <li><b>装配：</b>新增相机品牌时，在 core 实现适配器，为 SensorCore 添加依赖，并在 Engine::initialize 注册配置值。已支持的大恒与模拟相机仅需改配置后重启。</li>
+    <li><b>重建：</b>实现 <code>IReconstructor::process(const StereoFrame&amp;)</code> 并把实例交给 Devices。当前为空指针，不做提线、匹配或点云重建。相机标定独立运行于 CalibrationService，不自动将结果应用到未实现的重建流程。后续若算法超过一帧预算，需另设有界队列，避免阻塞设备控制。</li>
+    <li><b>显示：</b><code>CameraView::setFrame</code> 接收左右图，<code>CloudView::setCloud</code> 预留 XYZ 输入和简单投影。完整的三维交互、大点云分块和高速原图流不在本版内。</li>
+  </ol>
+</section>
+<section id="build">
+  <h2>06　主工程编译与验收</h2>
+  <p>以下命令面向有源码的开发者，从项目根目录运行。依赖 Qt 5.15 MSVC2019 x64、VS 2019 C++ 工具链、CMake 3.21 以上、OpenCV 4 和本地 json-rpc-cxx-master。OpenCV 本机默认路径为 E:/software/OPENCV-4.10.0/opencv/build，更换机器可通过 -DOpenCV_DIR 指定。当前 Windows 官方包使用 opencv_world，CMake 会复制对应 Release／Debug DLL。客户端仍不依赖 OpenCV。</p>
+  <pre>cmake -S . -B build/vs -G "Visual Studio 16 2019" -A x64
+cmake --build build/vs --config Release --parallel
+cmake --install build/vs --config Release --prefix dist
+cmake -S dist/sdk/examples -B build/customer -G "Visual Studio 16 2019" -A x64
+cmake --build build/customer --config Release
+python tests/smoke.py dist/bin/LumaLineSensor.exe build/customer/Release/customer.exe</pre>
+  <p>Qt Creator 打开根目录 CMakeLists.txt，选 Desktop Qt 5.15.0 MSVC2019 64bit，运行目标 LumaLineSensor。发布时保留 bin 里的 Qt DLL、platforms/qwindows.dll 与匹配的 VC++ 运行库。内部 SensorCore、SensorRpc 静态库不会作为程序分发。</p>
+  <h3>用 Qt Designer 修改主窗口</h3>
+  <ol>
+    <li>在 Qt Creator 的项目树中双击 <code>ui/window.ui</code> 进入设计模式。如果项目一直开着，先重新运行 CMake 刷新文件列表。</li>
+    <li>在对象查看器中选中 <code>panel</code> 修改右侧配置区，或选择 <code>exposure</code> 修改曝光输入框的步长和单位。主窗口的 <code>styleSheet</code> 控制配色。修改控件的 <code>objectName</code> 时，同步更新 <code>window.cpp</code> 的引用和样式选择器。</li>
+    <li>左右视图 <code>left</code>、<code>right</code> 提升为 <code>luma::CameraView</code>，<code>cloud</code> 提升为 <code>luma::CloudView</code>。Designer 中显示占位区域，运行后才由 <code>views.cpp</code> 绘制图像和点云视图。图标也在运行时设置。</li>
+    <li>保存后重新构建。CMake 的 <code>AUTOUIC</code> 调用 Qt 的 <code>uic</code> 自动生成 <code>ui_window.h</code>，不需要手改或随程序分发。<code>ui-&gt;setupUi(this)</code> 创建控件，随后窗口连接按钮和 SDK。实际参数由 RPC 返回值回填；修改表单的初始值不会更改设备默认配置。</li>
+  </ol>
+  <p>测试会在独立端口启动模拟窗口，核对状态、双目字节数、停启、错误处理与客户程序输出，再关闭测试进程。测试不依赖已有的 LumaService。</p>
+</section>
+<section id="faq">
+  <h2>07　常见问题</h2>
+  <details><summary>customer.exe 和 RPC 服务在哪里？</summary><p>主程序内已包含 RPC 服务，不需要 LumaService.exe。默认构建同时生成 customer；安装后它与主程序位于同一个 bin 目录，是只读 SDK 示例，不是传感器运行依赖。</p></details>
+  <details><summary>启动提示 Cannot bind 怎么办？</summary><p>检查是否重复启动、端口冲突或绑定了不存在的网卡。PowerShell 执行 <code>Get-NetTCPConnection -LocalPort 18686 -State Listen</code> 查看占用者。换端口示例：启动前设置 <code>$env:LUMA_PORT='18687'</code>，同步修改客户端端口。</p></details>
+  <details><summary>为什么外部修改后界面没有同步？</summary><p>未提交的编辑会暂时挡住对应参数组的自动回填。点击撤销图标后可恢复。参数区约每 200 ms 同步一次，图像独立刷新，不再受原来 10 Hz 预览轮询限制。</p></details>
+  <details><summary>请求失败看什么？</summary><p>HTTP 401 检查令牌；415 检查 Content-Type。RPC -32601 表示未知方法，-32602 表示缺失参数、类型错误或配置越界。设备故障查 status.fault。关闭窗口后 SDK 再调用会报告 RPC unavailable。</p></details>
+  <details><summary>为什么不从 UI 直接调用 Engine？</summary><p>走同一个 SDK 便于验证买家的实际调用路径。设备线程只接受串行命令，RPC 工作线程取得快照后再编码。代价是回环网络和序列化开销。4 个请求工作线程支持少量并发连接，仍不适于硬实时闭环或大量客户端并发。</p></details>
+</section>
+<section id="source-questions">
+  <h2>08　源码理解与文件职责</h2>
+  <p>下面整理项目开发过程中最容易混淆的几个文件。可以沿着“配置文件 → Engine → RPC 服务端 → JSON → RPC 客户端 → 买家程序”的顺序阅读。</p>
+  <div class="flow">
+    <div><strong>camera.ini</strong>选择启动设备<br>程序启动时读取</div><b>→</b>
+    <div><strong>Engine</strong>操作相机和电机<br>运行在设备线程</div><b>→</b>
+    <div><strong>server.cpp</strong>提供 RPC 方法<br>把请求交给 Engine</div><b>→</b>
+    <div><strong>client.cpp</strong>封装 SDK 调用<br>把结果交给 customer 或 Qt</div>
+  </div>
+  <details open>
+    <summary><code>camera.ini</code> 是什么文件？</summary>
+    <p>它是相机启动配置文件，采用 INI 文本格式。文件位于可执行程序同级的 <code>config</code> 文件夹，例如 <code>dist/bin/config/camera.ini</code>。当前内容通常是：</p>
+    <pre>[camera]
+source=daheng
+leftSerial=
+rightSerial=</pre>
+    <p><code>source</code> 决定启动大恒还是模拟相机；<code>leftSerial</code>、<code>rightSerial</code> 决定打开哪两台大恒相机。程序启动后会读取它，运行中不再通过 Qt 界面切换相机。它与 <code>.cpp</code>、<code>.hpp</code> 不同，属于运行时配置文件，修改它不需要重新编译，但需要重启 <code>LumaLineSensor.exe</code>。</p>
+  </details>
+  <details open>
+    <summary><code>LumaSensor.hpp</code> 是干什么的？</summary>
+    <p>它是对外 SDK 头文件，声明买家能够使用的数据结构和客户端方法，例如 <code>luma::Client</code>、<code>Status</code>、<code>Preview</code>、<code>configureCamera()</code> 和 <code>preview()</code>。它主要告诉编译器“有哪些类型和函数、参数是什么、返回什么”，本身不负责建立 HTTP 连接。</p>
+    <p>买家程序通常包含它：</p>
+    <pre>#include &lt;LumaSensor.hpp&gt;
+luma::Client sensor("127.0.0.1", 18686);
+auto state = sensor.status();</pre>
+    <p>买家链接已经编译好的 <code>LumaClient.lib</code>，因此不需要直接编译 SDK 内部的 <code>client.cpp</code>。</p>
+  </details>
+  <details open>
+    <summary>为什么在 <code>LumaSensor.hpp</code> 中点击 <code>Client</code> 会跳到 <code>client.cpp</code>？</summary>
+    <p><code>LumaSensor.hpp</code> 中的 <code>Client</code> 是类和成员函数的声明，<code>client.cpp</code> 中的 <code>Client::status()</code>、<code>Client::preview()</code> 等是这些成员函数的定义。Qt Creator 根据类名、命名空间和函数签名建立源码索引，所以从声明跳到定义是正常的编辑器导航，不是程序运行时跳转。</p>
+    <p>当前包含关系是：</p>
+    <pre>client.cpp
+  └─ ../rpc/wire.hpp
+       └─ &lt;LumaSensor.hpp&gt;</pre>
+    <p>因此 <code>client.cpp</code> 虽然没有直接写 <code>#include &lt;LumaSensor.hpp&gt;</code>，但通过 <code>wire.hpp</code> 间接看到了 <code>Client</code> 的声明。真正把实现和声明关联起来的是：</p>
+    <pre>namespace luma {
+Status Client::status() const {
+    // ...
+}
+}</pre>
+  </details>
+  <details open>
+    <summary>为什么使用 <code>.hpp</code>，而不是 <code>.h</code>？</summary>
+    <p>两者都可以作为 C++ 头文件。<code>.hpp</code> 只是项目命名约定，用来明确表示这是 C++ 头文件；<code>.h</code> 常用于 C 或 C/C++ 共用的头文件。后缀不影响语法，也不决定函数是否在头文件中实现。当前项目保持 <code>LumaSensor.hpp</code>，是为了把公开 C++ SDK 接口和内部实现文件区分开。</p>
+  </details>
+  <details open>
+    <summary>为什么单独写 <code>wire.hpp</code>？</summary>
+    <p>RPC 网络上传输 JSON，而程序内部使用 <code>CameraConfig</code>、<code>Status</code>、<code>Point</code> 等 C++ 结构体。<code>wire.hpp</code> 集中定义这些类型和 JSON 之间的转换规则：</p>
+    <pre>NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
+    CameraConfig, exposureUs, gainDb, fps)</pre>
+    <p>这样服务端可以把 C++ 状态转换为 JSON，客户端也可以把 JSON 还原为 C++ 对象。客户端和服务端共享同一套字段定义，避免两边各写一套转换逻辑。图像则使用 <code>server.cpp</code> 中的 Base64 编码和 <code>client.cpp</code> 中的 Base64 解码，因为图像是二进制字节数组。</p>
+  </details>
+  <details open>
+    <summary><code>server.hpp</code> 和 <code>server.cpp</code> 分别做什么？</summary>
+    <p><code>server.hpp</code> 是服务端的公开声明，只让 <code>main.cpp</code> 知道如何创建和销毁服务：</p>
+    <pre>luma::Server server(*engine, bind, port, token);</pre>
+    <p><code>server.cpp</code> 是服务端实现，负责创建 HTTP 监听器、注册 JSON-RPC 方法、校验令牌和请求参数、把业务调用转交给设备线程，并把结果返回给客户端。它注册的接口包括 <code>sensor.status</code>、<code>sensor.preview</code>、<code>camera.configure</code>、<code>camera.enable</code>、<code>motor.configure</code> 和 <code>motor.enable</code>。</p>
+    <p>文件之间的关系是：</p>
+    <pre>customer.exe / Qt 界面
+  → client.cpp：发 JSON-RPC 请求
+  → server.cpp：接收并分发请求
+  → Engine：操作设备
+  → wire.hpp：把结果转成 JSON
+  → client.cpp：把 JSON 还原为 C++ 对象</pre>
+    <p><code>server.hpp</code> 使用 <code>Impl</code> 和 <code>std::unique_ptr</code> 隐藏 HTTP 库、JSON-RPC 库和监听线程，这叫 PImpl 写法。这样 <code>main.cpp</code> 不需要直接包含网络库头文件，模块之间耦合更低。</p>
+  </details>
+</section>
+<section id="preview-performance">
+  <h2>09　90 FPS 预览：操作与实际限制</h2>
+  <p>本版已移除原来每 100 ms 请求一次预览的限制，软件取帧参数支持 1 至 90 FPS。在界面设置 90 并应用，默认曝光 4000 μs 可以满足软件的帧周期校验。默认启动参数仍为 20 FPS；相机硬件本身也必须能够以足够速度出图。</p>
+  <h3>三个 FPS 数字分别代表什么？</h3>
+  <div class="scroll"><table><thead><tr><th>显示指标</th><th>统计方式</th><th>边界</th></tr></thead><tbody>
+    <tr><td>采集 FPS</td><td>Engine 约每秒统计成功取得完整帧的次数，RPC 状态字段 captureFps。</td><td>双目时一次完整帧包含两幅图；不是读取大恒硬件的实际帧率寄存器。</td></tr>
+    <tr><td>预览 FPS</td><td>UI 约每秒统计收到的不同 sequence 的非空图像数。</td><td>重复快照不计数，不能把请求次数当作新图次数。</td></tr>
+    <tr><td>绘制 FPS</td><td>左目控件在 paintEvent 中统计不同 sequence 的实际绘制数。</td><td>控件被遮挡或最小化时可能下降；不等于显示器最终呈现的新画面数。</td></tr>
+    <tr><td>RPC ms</td><td>最近一次异步请求从提交到 UI 收到完成通知的耗时。</td><td>包括传输、序列化、解析、线程调度及等待。</td></tr>
+  </tbody></table></div>
+  <p>帧率使用约 1 秒的统计窗口，会出现小幅波动。90 FPS 对应约 11.11 ms，而 Qt 定时器按毫秒取整为 11 ms，因此取帧统计可能显示约 90.9 或 91 FPS。若显示器刷新率只有 60 Hz，应用绘制约 90 次也不能让显示器每秒呈现 90 张独立画面。</p>
+  <h3>预览分辨率与原始图像分开</h3>
+  <p>为了降低 JSON/Base64 传图开销，Qt 界面默认把预览宽度限制在 320 像素。编辑运行程序旁的 camera.ini，然后重启：</p>
+  <pre>[preview]
+maxWidth=320</pre>
+  <p>允许 160 至 1920；填 0 使用原始分辨率。缩放只发生在 RPC 预览副本上，不改变相机 ROI、原始采集图像或原有 <code>Client::preview()</code> 的结果。缩小预览会损失显示细节，标定与测量应使用原图。相机来源仍使用同一文件的 <code>[camera]</code> 节配置。</p>
+  <pre>luma::Client sensor;
+sensor.configureCamera({4000, 3, 90});
+auto full = sensor.preview();      // 原图
+auto small = sensor.preview(320);  // 缩小的预览图</pre>
+  <p>已存在的配置不会被构建或安装覆盖；旧配置没有 preview 节时，UI 仍默认使用 320。更新 SDK 时同步使用本版头文件和 LumaClient.lib，并重新编译买家程序。</p>
+  <h3>实现改动</h3>
+  <ol>
+    <li>core/engine.cpp、engine.hpp：取帧参数上限提高到 90，增加成功取帧的实测统计。</li>
+    <li>sdk/include/LumaSensor.hpp、rpc/wire.hpp：增加 captureFps；SDK 新增缩放预览重载。</li>
+    <li>sdk/client.cpp：按调用线程复用 HTTP 连接，启用 TCP_NODELAY，继续使用 json-rpc-cxx。</li>
+    <li>rpc/server.cpp：提供 sensor.previewScaled，使用 4 个 HTTP 请求工作线程支持连接复用，设备操作仍串行交给 Engine。</li>
+    <li>ui/window.cpp、window.hpp、window.ui：异步连续取图，参数区与图像分开刷新，显示实际帧率与请求耗时。</li>
+    <li>ui/views.cpp、views.hpp：跳过重复帧，保存独立 Gray8 图像，统计真正执行绘制的新帧。</li>
+    <li>sdk/examples/main.cpp：customer 状态输出增加 captureFps；测试覆盖缩放预览与 90 FPS 参数。</li>
+  </ol>
+  <h3>本机测试结果与复现</h3>
+  <p>Release 构建、模拟双目原图 480×288、UI 预览 320×192、本机回环 RPC：一轮约 4 秒采样中，后台平均约 90.94 FPS，最后两个窗口预览约 91.0 / 91.6 FPS，绘制约 91.0 / 90.6 FPS，最近 RPC 耗时约 5.1 至 5.3 ms。它证明该尺寸下此链路可达到约 90 FPS，不代表大恒真机或全分辨率图像一定达到相同结果。</p>
+  <pre>$env:LUMA_PERF="1"
+python tests/smoke.py build/camera-config/Release/LumaLineSensor.exe build/camera-config/Release/customer.exe</pre>
+  <p>测试会在临时目录和独立端口使用模拟相机，不控制已有服务或真实设备。需要长期观察时，可在启动前设置 LUMA_METRICS_FILE 为可写日志路径，每秒追加一行指标；未设置时不写性能日志。</p>
+  <p>大恒驱动当前仍只配置曝光和增益，fps 控制软件取帧定时器，没有自动设置相机硬件帧率。若相机、曝光、USB/网口带宽、CPU 或显示设备不能满足目标，统计值会低于 90。验证真实相机时，应使用 Release，分别查看采集、预览和绘制三个指标。</p>
+</section>
+<section id="camera-calibration">
+  <h2>10　单目／双目一体标定</h2>
+  <p>迁移来源为旧工程 <code>E:/software/codex_workspace/LumaLineSensor/src/calibration/stereo_calibrator.*</code> 与 <code>src/stereo_calibration_dialog.*</code>。复用了标定板检测、平面世界点构造、左右单目标定、双目外参、极线校正及 YAML 字段约定；窗口改为真正的 <code>ui/calibration_dialog.ui</code>，后台计算改为 RPC 服务，不再依赖旧 ReconstructionController。</p>
+  <p>旧实现要求左右图同时存在。本版增加 <code>mono_left</code>、<code>mono_right</code> 和 <code>stereo</code> 三种模式。双目模式先分别计算 K、D，再固定内参求 R、T、E、F，最后生成 R1、R2、P1、P2、Q；没有照搬旧代码中固定主点、随后又联合优化内参的配置。不同求解设置可能产生不同数值，需要在真实数据上验证。</p>
+  <h3>界面操作</h3>
+  <ol>
+    <li>运行主程序，确认相机正在正常采集，点击顶栏“相机标定”。此操作不切换相机品牌，仍使用 camera.ini 选定的设备。</li>
+    <li>选择双目、左单目或右单目。只接一台大恒时，其图像放在左目，请选择左单目；右单目要求存在右图。</li>
+    <li>选择棋盘格、对称圆点阵或非对称圆点阵，填写特征点列数、行数和间距（mm），点击“应用配置并清空样本”。棋盘格填内角点数量，不是方格数量。非对称圆点的世界坐标采用 x=(2×列+行奇偶)×间距、y=行×间距，须与实际板布局一致。</li>
+    <li>窗口默认打开“实时画面”，通过 SDK / RPC 获取相机预览，按约 50 ms 间隔请求，预览宽度最多 640 像素。实际刷新速度取决于相机、网络和处理耗时。改变标定板的位置、距离与倾角，点击“采集当前帧”。后台读取完整分辨率原图并检测角点，成功后才增加样本数；实时画面持续显示，检测失败也不会清空画面。切换“样本 / 校正”可查看最近有效样本的特征点。</li>
+    <li>采足目标数量后点击“开始标定”。支持 3 至 100 组，默认 12 组；3 组只是程序最低限制，不代表能获得可靠标定。可删除最后一组或清空重采。已采样帧号不能重复，样本图片总内存上限为 256 MiB。</li>
+    <li>完成后查看 RMS，并切换“样本 / 校正”查看去畸变图或带水平参考线的双目校正图。单目显示所选相机误差；双目显示左右误差、双目误差和基线。单目右相机图显示在窗口左侧的唯一预览区。没有样本图像、右相机无图像或相机未采集时，图像上方显示对应状态。</li>
+    <li>点击“导出 YAML”将结果保存到客户端本机。关闭程序前需要导出，当前后台会话不自动落盘。“导入 YAML”可查看历史结果，但不会恢复历史采样图片。</li>
+  </ol>
+  <p>RMS 单位为像素，基线和 T 的单位由标定板间距决定，填写 mm 时得到 mm。较小的重投影误差不保证现场测量精度。普通模拟相机显示的是合成焊缝，不含标定板，会正常提示检测失败；要实际使用本窗口，需要真实标定板图像。</p>
+  <h3>线程与职责</h3>
+  <pre>Qt 标定窗口（.ui）
+  → 独立单线程 QtConcurrent 执行器：调用 SDK
+  → JSON-RPC /jsonrpc
+  → CalibrationService：提交任务，立即返回 true
+  → CalibrationWorker：角点检测、OpenCV 求解与 YAML 解析
+
+采样任务提交前：
+  RPC → Engine 设备线程 → 完整分辨率快照
+  设备继续采集；标定工作线程处理快照副本
+
+UI 在实时画面页每约 50 ms 查询状态和 sensor.previewScaled
+  样本 / 校正页每约 200 ms 查询 calibration.status
+  busy=false 后检查 error，并按 revision 获取标定预览
+  同一窗口最多一个 RPC 请求任务在途，界面线程负责显示</pre>
+  <p>每个服务只有一个共享标定会话，Qt 界面和外部买家 SDK 看到相同的样本及结果；它不是每个客户独立的会话。忙碌时再次提交操作会被拒绝，不积压长任务。外部调用者清空或配置会改变共享会话，多个控制者需要自行协调。</p>
+  <p>标定任务不占用 UI 或 Engine 的设备线程，但仍消耗 CPU。大恒当前左右取帧是顺序调用，没有实现硬件同步；双目标定采样时应让标定板静止后拍照，运动目标的严格同步需要后续硬件触发适配。导入、求解结果尚未自动接入点云算法。</p>
+  <h3>买家 RPC / SDK</h3>
+  <div class="scroll"><table><thead><tr><th>SDK 方法</th><th>RPC</th><th>说明</th></tr></thead><tbody>
+    <tr><td>configureCalibration(o)</td><td>calibration.configure</td><td>参数 options；设置模式、板型、尺寸、间距和目标数量，并清空会话。</td></tr>
+    <tr><td>captureCalibration()</td><td>calibration.capture</td><td>从后台相机获取当前完整分辨率帧，异步检测与添加。</td></tr>
+    <tr><td>removeCalibrationSample()</td><td>calibration.removeLast</td><td>删除最后一组，撤销旧结果并回到之前样本的预览。</td></tr>
+    <tr><td>clearCalibration()</td><td>calibration.clear</td><td>清空样本、结果和预览，保留当前板配置。</td></tr>
+    <tr><td>runCalibration()</td><td>calibration.run</td><td>异步求解，完成后生成结果与校正预览。</td></tr>
+    <tr><td>importCalibration(yaml)</td><td>calibration.import</td><td>参数 yaml 是文件文本而非服务器路径，最多 128 KiB。失败保留原会话。</td></tr>
+    <tr><td>calibrationStatus()</td><td>calibration.status</td><td>返回 options、samples、busy、revision、operation、message、error、device、hasResult、result。</td></tr>
+    <tr><td>calibrationPreview()</td><td>calibration.preview</td><td>返回最近有效样本或校正预览。帧 sequence 是会话修订号，不是相机帧号。</td></tr>
+  </tbody></table></div>
+  <p>命令返回 true 表示任务已接收，不代表已完成。请求参数错误使用 RPC -32602；任务执行中的检测失败、样本不足和求解错误在状态 error 中返回。busy=false 时也要检查 error。结果 result 内包含 row-major 矩阵的 rows、cols、data，以及完整 YAML 文本，买家不用链接 OpenCV。</p>
+  <pre>#include &lt;LumaSensor.hpp&gt;
+#include &lt;chrono&gt;
+#include &lt;thread&gt;
+#include &lt;stdexcept&gt;
+
+luma::Client sensor;
+auto wait = [&amp;] {
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+    for (;;) {
+        auto s = sensor.calibrationStatus();
+        if (!s.busy) {
+            if (!s.error.empty()) throw std::runtime_error(s.error);
+            return s;
+        }
+        if (std::chrono::steady_clock::now() &gt; deadline)
+            throw std::runtime_error("Calibration timeout");
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+};
+luma::CalibrationOptions o;
+o.mode = "mono_left"; // stereo 或 mono_right
+o.columns = 9; o.rows = 6;
+o.spacingMm = 40; o.requiredSamples = 12;
+sensor.configureCalibration(o);
+wait();
+// 每次人工摆好不同姿态后，执行一次：
+sensor.captureCalibration();
+wait();
+// 达到目标样本数后：
+// sensor.runCalibration();
+// auto done = wait();
+// done.result.yaml 可写入买家本机文件；
+// done.result.leftCameraMatrix.data 是连续的 3×3 内参矩阵。</pre>
+  <h3>旧 YAML 的兼容范围</h3>
+  <p>可读取原工程 format_version=1 的双目 YAML：保持 board_columns、board_rows、square_size_mm、pattern_type、image_width、image_height、sample_count、left/right_rms、stereo_rms、left/right_camera_matrix、left/right_dist_coeffs、R、T、E、F 等字段。缺少 calibration_mode 时按 stereo 处理。新增导出版本为 2，并明确写入 calibration_mode。</p>
+  <p>导入会检查版本、图像尺寸、板配置、矩阵尺寸、有限数值、正焦距、旋转矩阵及非零双目基线；双目校正矩阵由 K、D、R、T 重新计算。兼容旧示例文件中 sample_count=1 的元数据；新会话的目标数量仍至少为 3。普通相机厂商任意格式的 YAML 不是本格式，不能保证直接导入。仅加载矩阵文件不等于完成了对当前相机的精度验证。</p>
+  <h3>修改文件与依赖</h3>
+  <div class="scroll"><table><thead><tr><th>文件</th><th>改动</th></tr></thead><tbody>
+    <tr><td>core/calibration/calibrator.hpp、.cpp</td><td>复用并扩展旧算法，提供三种模式、板型检测、采样、求解、校正、YAML 兼容和校验。</td></tr>
+    <tr><td>core/calibration/service.hpp、.cpp</td><td>后台单会话、独立工作线程、异步状态和线程安全快照。</td></tr>
+    <tr><td>sdk/include/LumaCalibration.hpp、LumaSensor.hpp</td><td>不依赖 Qt/OpenCV 的公开类型和 Client 标定方法。</td></tr>
+    <tr><td>rpc/wire.hpp、rpc/server.cpp、sdk/client.cpp</td><td>序列化、8 个标定 RPC、SDK 封装和复用预览解码。</td></tr>
+    <tr><td>ui/calibration_dialog.ui、.hpp、.cpp</td><td>Designer 标定窗口；通过 RPC 操作和显示。</td></tr>
+    <tr><td>ui/window.ui、.hpp、.cpp</td><td>增加标定入口。主窗口和标定窗口各使用一个专用 RPC 执行线程，避免线程池迁移造成闲置长连接过多。</td></tr>
+    <tr><td>CMakeLists.txt、cmake/msvc_utf8.cmd</td><td>增加 SensorCalibration 静态库和 OpenCV 4 依赖，部署 opencv_world DLL；统一 Ninja/MSVC 的头文件提示语言与编码，避免旧对象混入新类布局。不增加 PCL。</td></tr>
+    <tr><td>tests/calibration_scenarios.py、calibration_ui.cpp、galaxy_fixture.cpp、smoke.py</td><td>合成标定板、可控测试相机、RPC 算法验证和 Qt 控件验证。</td></tr>
+    <tr><td>docs/learning/index.html、sources.cmake</td><td>操作手册与新增源文件索引。</td></tr>
+  </tbody></table></div>
+  <h3>验证结果</h3>
+  <p>隔离测试使用 640×480 合成图像、已知焦距 700 px、双目基线 80 mm，以及 10 组不同姿态，实际执行角点检测而非直接注入角点。左目 RMS 0.1812 px，右目 RMS 0.1958 px，双目 RMS 0.1973 px，估算基线 81.08 mm。两种圆点板也分别完成了 3 组采样和双目求解，对称圆点 RMS 0.0947 px、非对称圆点 RMS 0.1029 px。该结果验证移植和调用链，不代表实体大恒相机的精度。</p>
+  <pre>cmake --build build/camera-config --config Release --parallel 4 --target LumaLineSensor customer GalaxyFixture CalibrationUiTest
+$env:LUMA_FIXTURE="calibration"
+$env:LUMA_UI_VERIFY="$PWD/build/camera-config/Release/CalibrationUiTest.exe"
+$env:LUMA_UI_ARTIFACTS="$PWD/build/calibration-ui"
+python tests/smoke.py build/camera-config/Release/LumaLineSensor.exe build/camera-config/fixtures/Release/GalaxyFixture.dll</pre>
+  <p>测试会创建独立端口、临时配置和测试驱动副本，不操作生产相机。测试覆盖左／右单目、双目、无板检测失败、删样本、清空、样本不足、YAML 往返、无效导入保留原结果、旧版双目导入及标定期间相机状态查询。</p>
+  <p>Qt 进程内测试还验证了标定入口、初次打开时实时画面非空且持续刷新、识别失败后继续显示实时画面、实时与样本页切换、轮询期间按钮命令保留、单目／双目采样、导入后按钮状态及 900×650 最小窗口布局。Qt Creator 的 Debug 构建完成了干净重建与正常退出验证；Ninja 的依赖记录已包含 Engine 和公开 SDK 头文件。此前主窗口 Release 预览回归测到约 90 FPS（模拟双目、320 像素宽预览），标定窗口采用独立的 50 ms 请求间隔。</p>
+</section>
+<section id="rs485-motor">
+  <h2>11　RS485 扫描电机迁移与控制</h2>
+  <p>迁移来源为旧工程 <code>LumaLineSensor_old/src/adapters/motor/rs485_motor.*</code> 与 <code>src/motor_config_dialog.*</code>。保留了控越 RS485 单圈位置控制 2（<code>0xA6</code>）与停止（<code>0x81</code>）协议、去程理论计时到时自动以 <code>72000 °/s</code> 高速回程的状态机，以及 CH340 串口筛选逻辑；同时重构为新架构的 <b>Engine 设备线程 + JSON-RPC 2.0 + Qt Designer 独立窗口</b>，既支持真实 RS485 电机，也保留原有模拟振镜用于离线仿真。</p>
+  <h3>配置文件与持久化</h3>
+  <p>通过 <code>LumaLineSensor.exe</code> 同级目录的 <code>config/camera.ini</code> 中的 <code>[motor]</code> 节选择电机来源（重启生效）；未写 <code>[motor]</code> 节时默认回退为 <code>simulator</code>，兼容旧配置与模拟测试：</p>
+  <pre>[motor]
+source=rs485
+port=
+baudRate=115200
+deviceAddress=1
+speedDegPerSec=90
+startAngleDeg=0
+endAngleDeg=360
+testAngleDeg=0</pre>
+  <p>通过界面或 RPC 调用 <code>motor.configureRs485</code> 后，服务端会把参数持久化到同目录的 <code>config/motor.ini</code>，不破坏 <code>camera.ini</code> 中的注释。下次以 <code>source=rs485</code> 启动时，若已保存串口名，<code>Engine::initialize()</code> 会自动尝试连接串口；连接失败只记录在 <code>motorState.fault</code> 中，不影响相机预览和 RPC 服务启动。出于安全考虑，RS485 模式启动时不会自动开始扫描。</p>
+  <h3>控越 RS485 协议帧与运动状态机</h3>
+  <p>串口参数固定为 <code>8N1、无流控</code>，默认波特率 <code>115200</code>，从站地址范围 <code>1..32</code>。帧格式为 <code>0x3E + 命令 + 地址 + 数据长度 + 帧头校验 [+ 数据 + 数据校验]</code>，校验均为 8 位无符号字节累加和：</p>
+  <div class="scroll"><table><thead><tr><th>动作</th><th>命令字</th><th>载荷与编码规则</th><th>运动阶段（stage）</th></tr></thead><tbody>
+    <tr><td>停止</td><td><code>0x81</code></td><td>无载荷，共 5 字节（如地址 1 为 <code>3E 81 01 00 C0</code>）。</td><td><code>idle</code></td></tr>
+    <tr><td>测试定位</td><td><code>0xA6</code></td><td>8 字节载荷：方向 <code>0x00</code> + 3 字节小端目标角（<code>0.01 °/LSB</code>，限幅 <code>0..359.99°</code>）+ 4 字节小端角速度（<code>0.01 °/s / LSB</code>）。</td><td><code>move</code></td></tr>
+    <tr><td>扫描去程</td><td><code>0xA6</code></td><td>方向 <code>0x00</code>，目标为 <code>endAngleDeg</code>，按 <code>speedDegPerSec</code> 运转；按 <code>距离 / 速度</code> 启动单次定时器。</td><td><code>outward</code>（<code>scanning=true</code>）</td></tr>
+    <tr><td>自动 / 手动高速回程</td><td><code>0xA6</code></td><td>方向 <code>0x01</code>，目标为 <code>startAngleDeg</code>，速度固定协议上限 <code>72000 °/s</code>（原始值 <code>7200000</code>）。</td><td><code>returning</code>（<code>scanning=false</code>）</td></tr>
+  </tbody></table></div>
+  <p class="small">当前版本不轮询电机编码器回复（仅通过 <code>readyRead</code> 清空接收缓冲避免积压），<code>angleDeg</code> 在 RS485 模式下为根据时间与速度推算的理论角度，不包含加减速、负载变化或堵转检测。</p>
+  <h3>界面操作</h3>
+  <ol>
+    <li>确认 <code>config/camera.ini</code> 中 <code>[motor] source=rs485</code> 后启动主程序。主窗口右侧电机面板自动切换为 RS485 状态卡片（显示串口、连接状态、当前阶段、角度范围与快捷“启动扫描 / 停止电机”“快速回初始位”按钮）。</li>
+    <li>点击顶栏“电机配置”或右侧面板“详细配置…”，打开 <code>ui/motor_dialog.ui</code> 对话框。</li>
+    <li>窗口默认勾选“仅显示 CH340”以过滤常见的 CH340 USB-RS485 适配器（VID <code>0x1A86</code> / PID <code>0x7523</code> 或名称含 CH340）；使用其他串口转接芯片时可取消勾选查看全部主机串口，点“搜索串口”刷新。</li>
+    <li>填写波特率、从站地址（1–32）、扫描速度（0.01–3600 °/s）、起始/终止角度及测试角度，点击“应用并连接”保存至 <code>motor.ini</code> 并打开串口。</li>
+    <li>可用“测试定位”单点验证电机转动、“运行扫描”执行一次完整去程+自动高速回程、“停止”立即下发 <code>0x81</code>、“快速回初始位置”以最高速度复位；点击“确定配置”会在应用并连接成功后关闭窗口，失败时保留错误提示。</li>
+  </ol>
+  <h3>线程与职责</h3>
+  <pre>Qt 电机配置窗口（ui/motor_dialog.ui） / 主窗口面板
+  → 独立单线程 QtConcurrent 执行器：调用 luma::Client
+  → JSON-RPC /jsonrpc（4 个 HTTP 工作线程）
+  → Engine（SensorCore 设备工作线程，BlockingQueuedConnection 串行执行）
+  → core/motor/rs485.cpp（QSerialPort + 单次 QTimer 归属设备线程）</pre>
+  <p><code>QSerialPort</code> 与 <code>QTimer</code> 均在 <code>SensorCore</code> 线程内创建、收发和关闭；退出时由 <code>Engine::shutdown()</code> 在设备线程先发停止帧再关闭串口。UI 与买家 SDK 完全不接触 <code>Qt5::SerialPort</code>，串口枚举同样通过 RPC 在服务端主机执行。</p>
+  <h3>买家 RPC / SDK 方法表</h3>
+  <div class="scroll"><table><thead><tr><th>SDK 方法</th><th>RPC 名称</th><th>请求参数与说明</th></tr></thead><tbody>
+    <tr><td>motorStatus()</td><td>motor.status</td><td>无参。返回 <code>MotorState</code>（source、mode、stage、connected、running、scanning、angleDeg、fault、rs485 配置）。<code>sensor.status</code> 同样内嵌 <code>motorState</code>。</td></tr>
+    <tr><td>listSerialPorts()</td><td>motor.ports</td><td>无参。返回服务端主机串口列表（portName、description、manufacturer、ch340）。</td></tr>
+    <tr><td>configureRs485Motor(cfg)</td><td>motor.configureRs485</td><td>参数 <code>config</code> 对象；校验波特率、地址、速度与角度，必要时重连并持久化到 <code>motor.ini</code>。</td></tr>
+    <tr><td>connectMotor() / disconnectMotor()</td><td>motor.connect / motor.disconnect</td><td>无参。打开或关闭 RS485 串口。</td></tr>
+    <tr><td>startMotorScan()</td><td>motor.start</td><td>无参。启动正向扫描去程（<code>scanning=true</code>），理论到时后自动高速回程。</td></tr>
+    <tr><td>stopMotor()</td><td>motor.stop</td><td>无参。立即停止运动并下发 <code>0x81</code> 停止帧。</td></tr>
+    <tr><td>moveMotorTo(angleDeg)</td><td>motor.moveTo</td><td>参数 <code>angleDeg</code>（0..360）。按当前速度执行单点定位。</td></tr>
+    <tr><td>returnMotorToStartFast()</td><td>motor.returnToStartFast</td><td>无参。按 <code>72000 °/s</code> 反向高速回到 <code>startAngleDeg</code>。</td></tr>
+  </tbody></table></div>
+  <pre>#include &lt;LumaSensor.hpp&gt;
+#include &lt;iostream&gt;
+
+luma::Client sensor;
+for (const auto &amp;p : sensor.listSerialPorts()) {
+    if (p.ch340) std::cout &lt;&lt; "CH340: " &lt;&lt; p.portName &lt;&lt; '\n';
+}
+luma::Rs485MotorConfig cfg;
+cfg.portName = "COM3";
+cfg.baudRate = 115200;
+cfg.deviceAddress = 1;
+cfg.speedDegPerSec = 90.0;
+cfg.startAngleDeg = 0.0;
+cfg.endAngleDeg = 120.0;
+cfg.testAngleDeg = 30.0;
+sensor.configureRs485Motor(cfg);
+sensor.connectMotor();
+sensor.moveMotorTo(cfg.testAngleDeg);  // 单点测试定位
+sensor.startMotorScan();               // 正向扫描 + 理论到时自动高速回程</pre>
+  <h3>修改文件与依赖</h3>
+  <div class="scroll"><table><thead><tr><th>文件</th><th>改动</th></tr></thead><tbody>
+    <tr><td>sdk/include/LumaMotor.hpp、LumaSensor.hpp</td><td>新增 <code>Rs485MotorConfig</code>、<code>SerialPortInfo</code>、<code>MotorState</code> 与 9 个电机 <code>Client</code> 方法，零 Qt / 串口依赖。</td></tr>
+    <tr><td>core/motor/rs485.hpp、core/motor/rs485.cpp</td><td>迁移控越 RS485 协议编码、CH340 串口枚举、<code>QSerialPort</code> 适配、去程定时自动高速回程状态机及隔离测试夹具。</td></tr>
+    <tr><td>core/devices.hpp、core/simulator.cpp、core/daheng.cpp</td><td>扩展 <code>IMotor</code> 抽象接口以同时支持模拟振镜与 RS485 电机，设备名按实际电机源拼接。</td></tr>
+    <tr><td>core/engine.hpp、core/engine.cpp、config/camera.ini</td><td>读取 <code>[motor]</code> 配置与 <code>motor.ini</code> 持久化，接入全部电机控制与状态同步，安全隔离相机与电机故障。</td></tr>
+    <tr><td>rpc/wire.hpp、rpc/server.cpp、sdk/client.cpp</td><td>新增电机结构体 JSON 序列化、9 个 <code>motor.*</code> RPC 方法及客户端同步封装。</td></tr>
+    <tr><td>ui/motor_dialog.ui、.hpp、.cpp、ui/window.ui、.hpp、.cpp</td><td>新增 Qt Designer 电机配置窗口与主界面顶栏入口、RS485 状态卡片与快捷扫描/回程按钮。</td></tr>
+    <tr><td>CMakeLists.txt</td><td>为服务端 <code>SensorCore</code> 引入 <code>Qt5::SerialPort</code>，自动部署 <code>Qt5SerialPort.dll</code>，新增 <code>MotorProtocolTest</code>；买家库 <code>LumaClient</code> 保持无 Qt 依赖。</td></tr>
+    <tr><td>tests/motor_test.cpp、tests/smoke.py</td><td>新增协议字节级单测、状态机测试与 <code>LUMA_FIXTURE=motor</code> 全链路 RPC 集成测试。</td></tr>
+    <tr><td>docs/learning/index.html、sources.cmake</td><td>补充第 11 章文档及新增源码索引。</td></tr>
+  </tbody></table></div>
+  <h3>验证方法</h3>
+  <pre>cmake --build build_msvc --config Release --parallel --target LumaLineSensor customer CalibrationUiTest MotorProtocolTest
+.\build_msvc\Release\MotorProtocolTest.exe
+python tests/smoke.py build_msvc/Release/LumaLineSensor.exe build_msvc/Release/customer.exe
+$env:LUMA_FIXTURE="motor"
+python tests/smoke.py build_msvc/Release/LumaLineSensor.exe</pre>
+  <p><code>MotorProtocolTest</code> 核对 <code>0x81</code> 停止帧、<code>0xA6</code> 正向与 <code>72000 °/s</code> 反向回程帧的逐字节十六进制与校验和、角度限幅、跨零距离、参数越界拒绝及定时器驱动的 <code>outward → returning → idle</code> 自动切换；<code>LUMA_FIXTURE=motor</code> 通过隔离虚拟串口验证全套 RPC 方法、<code>motor.ini</code> 持久化及 5 帧真实下发字节流，同时保留默认模拟器回归测试确保无破坏。</p>
+</section>
+<section id="line-reconstruction">
+  <h2>12　解耦中心线提取与实时三维重建</h2>
+  <p>本节实现“点击电机扫描 → 相机持续送图给独立算法线程 → 可插拔中心线提取 → 基于双目标定外参/基线（Q 矩阵）三角测量 → 实时传送至独立点云渲染线程 → 可选导出 PCD/PLY”的完整闭环，保持算法层与设备、RPC、UI 完全解耦，且不引入 PCL 依赖。</p>
+  <h3>四线程流水线与数据流</h3>
+  <pre>SensorCore 设备线程（Engine::tick）
+  ├─ 点击「启动扫描」且相机已采集、双目标定已加载 → 自动开始重建会话
+  ├─ 正向扫描去程（motor.isScanning()）期间：非阻塞入队（有界队列 64 帧）
+  └─ 去程结束进入高速回程 / 停止时：立即停止送帧并通知算法线程收尾
+        ↓
+ReconstructionWorker 独立算法线程（core/reconstruction/service.cpp）
+  ├─ 双目极线校正（initUndistortRectifyMap + remap）
+  ├─ 调用抽象接口 ICenterlineExtractor::extract()（默认灰度重心法）
+  ├─ 同校正行匹配 + 完整 4×4 Q 矩阵三角测量（输出 mm 三维点）
+  └─ 累积完整点云（供导出）并限频发布预览点云快照（≤ 24000 点）
+        ↓ JSON-RPC（预览 / Base64 XYZ32F 完整点云）
+CloudView 独立渲染线程（ui/views.cpp）
+  ├─ 后台线程异步完成四元数旋转、光标支点缩放平移与深度着色光栅化
+  └─ 生成 QImage 投递回 Qt 主线程绘制，不阻塞 90 FPS 相机预览</pre>
+  <h3>内置中心线算法与解耦扩展</h3>
+  <p>算法端通过 <code>core/reconstruction/centerline.hpp</code> 中的纯虚接口 <code>luma::ICenterlineExtractor</code> 和注册表 <code>CenterlineRegistry</code> 实现完全解耦。当前默认内置两种算法，均可直接在主窗口右侧「中心线算法」面板或通过 RPC 实时切换，配置自动持久化到 <code>config/reconstruction.ini</code>：</p>
+  <div class="scroll"><table><thead><tr><th>算法标识</th><th>界面名称</th><th>核心原理与适用场景</th></tr></thead><tbody>
+    <tr><td><code>intensity_centroid</code></td><td>灰度重心法</td><td>可选高斯平滑 → <code>THRESH_TOZERO</code> 阈值截断 → 每行灰度加权重心。计算极快、抗噪稳健，适合高帧率在线重建。</td></tr>
+    <tr><td><code>steger</code></td><td>Steger 中心线</td><td>可分离 1D 高斯一阶/二阶导数核 → 逐像素 2×2 对称 Hessian 特征分解求法向 → 沿法向泰勒展开求一阶导为零的亚像素脊线中心。对倾斜条纹和光斑宽窄变化具备更高亚像素精度。</td></tr>
+  </tbody></table></div>
+  <p>接入任意自定义算法（如灰度峰值、阈值中点或深度学习模型）只需两步，无需修改极线校正、三角测量、RPC 或 UI（UI 下拉列表自动从 <code>reconstruction.algorithms</code> 动态加载）：</p>
+  <pre>class MyStegerExtractor final : public luma::ICenterlineExtractor {
+public:
+    std::string name() const override { return "steger"; }
+    std::string displayName() const override { return "Steger 中心线"; }
+    std::vector&lt;double&gt; extract(const cv::Mat &amp;rectifiedGray,
+                                const luma::CenterlineConfig &amp;cfg) const override {
+        // 返回长度等于 rectifiedGray.rows 的亚像素列坐标数组，无效行填 NaN
+    }
+};
+// 注册到默认算法表后即可通过 RPC / SDK 切换：
+luma::defaultCenterlineRegistry().registerExtractor(
+    "steger", "Steger 中心线", [] { return std::make_unique&lt;MyStegerExtractor&gt;(); });</pre>
+  <h3>标定参数自动联动与界面操作</h3>
+  <ol>
+    <li>在“相机标定”窗口完成双目标定或导入双目 YAML 时，服务端会自动把 <code>K/D/R1/R2/P1/P2/Q</code> 和基线同步给重建引擎；也可直接点击主界面点云栏的“导入标定”加载已有 OpenCV YAML（兼容 v1/v2）。</li>
+    <li>在主窗口右侧「中心线算法」面板中选择算法（如“灰度重心法”或“Steger 中心线”），并可调整灰度阈值、高斯平滑核与每行最少亮像素数，点击“应用算法配置”立即生效并自动保存至 <code>config/reconstruction.ini</code>。</li>
+    <li>确认相机处于“采集中”，点击“启动扫描”（RS485 电机）或“启动摆动”（模拟模式），算法线程立即实时处理每一帧并刷新下方 3D 点云视图。</li>
+    <li>点云视图支持左键围绕光标选点旋转、右键/中键平移、滚轮向光标缩放、双击或点“复位视角”重置；扫描结束后可点击“保存点云”，异步拉取完整未抽样点云并保存为二进制 PCD（兼容 PCL/CloudCompare）、ASCII PCD 或 ASCII PLY。</li>
+  </ol>
+  <h3>买家 RPC / SDK 方法表</h3>
+  <div class="scroll"><table><thead><tr><th>SDK 方法</th><th>RPC 名称</th><th>说明</th></tr></thead><tbody>
+    <tr><td>reconstructionStatus()</td><td>reconstruction.status</td><td>查询标定状态、会话状态、已处理帧数、丢帧数、总点数、诊断统计与当前算法参数。</td></tr>
+    <tr><td>listCenterlineAlgorithms()</td><td>reconstruction.algorithms</td><td>列出已注册的中心线提取算法名称与显示名。</td></tr>
+    <tr><td>configureCenterline(cfg)</td><td>reconstruction.configureCenterline</td><td>切换注册表中的中心线提取算法及阈值、高斯核、最少有效像素数。</td></tr>
+    <tr><td>loadReconstructionCalibration(yaml)</td><td>reconstruction.loadCalibration</td><td>直接向重建引擎加载双目标定 YAML 文本。</td></tr>
+    <tr><td>fullPointCloud()</td><td>reconstruction.cloud</td><td>以 Base64 打包的 <code>XYZ32F</code> 二进制格式高速拉取完整未抽样点云。</td></tr>
+    <tr><td>clearPointCloud()</td><td>reconstruction.clear</td><td>清空当前点云与统计计数。</td></tr>
+    <tr><td>savePointCloud(cloud, path, fmt)</td><td>纯本地 SDK 函数</td><td>客户端本地保存为 <code>PcdBinary</code> / <code>PcdAscii</code> / <code>PlyAscii</code>，支持 UTF-8 中文路径，零 PCL 依赖。</td></tr>
+  </tbody></table></div>
+  <h3>验证方法</h3>
+  <pre>cmake --build build_msvc --config Release --parallel --target LumaLineSensor customer CalibrationUiTest MotorProtocolTest ReconstructionTest
+.\build_msvc\Release\ReconstructionTest.exe
+$env:LUMA_FIXTURE="reconstruction"
+python tests/smoke.py build_msvc/Release/LumaLineSensor.exe</pre>
+  <p><code>ReconstructionTest</code> 校验灰度重心法亚像素精度（&lt; 0.05 px）、理想双目三角测量精度（&lt; 0.5 mm）、自定义 <code>ICenterlineExtractor</code> 零侵入解耦替换、后台算法线程异步收尾以及二进制 PCD / ASCII PLY 读写一致性；<code>LUMA_FIXTURE=reconstruction</code> 校验从标定加载、RS485 扫描自动送帧、后台生成三维点到 Base64 拉取完整点云的端到端链路。</p>
+</section>
+<section id="capture-tool">
+  <h2>13　专用高速采图软件（LumaCaptureTool）</h2>
+  <p><code>bin/LumaCaptureTool.exe</code> 是与主程序共享同一套硬件适配层（<code>SensorCore</code>）和配置文件（<code>config/camera.ini</code>、<code>config/motor.ini</code>）的独立高速双目采图工具。界面精简为<b>双目实时预览、相机配置、电机配置、启动扫描并采图、存储路径与命名规则</b>五大核心功能，不包含标定与三维重建逻辑。</p>
+  <h3>为什么采用「内存高速缓冲 + 多线程并行落盘」？</h3>
+  <p>以 2560×1024 Gray8（单帧 2.5 MB）在 90 FPS 下采集为例，数据吞吐高达 <b>225 MB/s</b>。若直接在采图线程同步编码 PNG 落盘，单帧耗时 15–25 ms 必然严重丢帧。<code>LumaCaptureTool</code> 采用三层解耦：</p>
+  <pre>CaptureSensorCore 采图线程（零拷贝，微秒级）
+  ├─ 电机处于正向去程（motor.isScanning()）期间：std::move 直接推入内存有界缓冲队列（默认上限 2048 MB）
+  ├─ 预览按 ~30 FPS 限频复制，不拖慢 90 FPS 采图
+  └─ 去程结束进入高速回程 / 手动停止：立即停采，通知写盘线程池收尾
+        ↓
+多线程并行落盘池（2–4 个后台写盘线程，capture_tool/recorder.cpp）
+  ├─ 并行编码并分别写入左图与右图（PNG level 1 快速无损 / BMP 零压缩极速 / PGM 原始灰度）
+  ├─ 自动生成 frames.csv 记录帧号、序号、电机理论角度与左右图相对路径
+  └─ 扫描结束后自动将内存缓冲区内所有剩余图像全部写完落盘</pre>
+  <h3>存储与命名规则</h3>
+  <ol>
+    <li><b>保存路径</b>：可自由选择根目录，默认勾选“每次扫描自动按时间戳建子目录”（<code>scan_YYYYMMDD_HHMMSS/</code>），防止重复扫描覆盖历史数据。</li>
+    <li><b>左右分开保存</b>：默认勾选“左右相机分目录保存”（<code>left/l1.png</code>、<code>right/r1.png</code>）；取消勾选后则保存在同一目录下按各自前缀区分（<code>l1.png</code>、<code>r1.png</code>、<code>l2.png</code>、<code>r2.png</code>）。</li>
+    <li><b>自定义前缀、起始编号与补零</b>：支持自由设置左右前缀、起始编号（如 0 或 1）、补零位数（如 0 不补零或 4 位 <code>l0001</code>），界面实时预览命名样例并持久化至 <code>config/capture_tool.ini</code>。</li>
+    <li><b>高帧率防丢帧建议</b>：若 60–90 FPS 连续长扫描，建议将保存格式切换为 <b>BMP（极速无压缩）</b>，单帧 2.5 MB 落盘 &lt; 1.5 ms，配合 2 GB 内存缓冲可轻松无丢帧录完全程。</li>
+  </ol>
+</section>
+</article>
+</main>
+<dialog id="reader" aria-labelledby="path"><div class="tools"><h2 id="path"></h2>
+<label><input type="checkbox" id="read"> 已读</label>
+<button id="previous" title="上一个文件" aria-label="上一个文件">←</button>
+<button id="next" title="下一个文件" aria-label="下一个文件">→</button>
+<button id="close" title="关闭" aria-label="关闭">×</button></div>
+<div class="reader"><div class="notes"><b>文件职责</b><p id="purpose"></p><b>重点阅读</b><p id="focus"></p></div><pre id="source"></pre></div>
+</dialog>
+<script src="sources.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const guide = [
+ ["工程","CMakeLists.txt","定义传感器主程序、客户示例、四个静态库及交付目录。","主工程默认生成 customer；SensorCalibration 在后台使用 OpenCV，买家 SDK 不需要 OpenCV。"],
+ ["工程","cmake/msvc_utf8.cmd","统一 Ninja/MSVC 编译输出编码。","配合 CMake 选择已安装的编译器语言包，让 /showIncludes 前缀能被 Ninja 正确解析。"],
+ ["工程","config/camera.ini","相机配置模板。","首次部署到 exe 同级的 config 目录；编辑运行目录中的文件并重启。"],
+ ["工程","config/deploy.cmake","部署配置模板。","已有活动配置时保留原文件。"],
+ ["工程","main.cpp","创建 Qt 应用、设备工作线程和内置 RPC。","先让 Engine 归属工作线程，再创建设备。退出时按窗口、RPC、设备的顺序回收，监听线程退出时设备事件循环仍可用。"],
+ ["SDK","sdk/include/LumaSensor.hpp","对外类型、配置单位及 Client 方法。","从 Status、StereoFrame 到 Preview 查看设备状态与图像快照的区别。这个头文件不依赖 Qt。"],
+ ["SDK","sdk/include/LumaCalibration.hpp","单目／双目标定的公开类型。","矩阵使用 rows、cols、data 表示，不向买家暴露 cv::Mat；状态中的 busy 和 error 分别表示执行阶段与结果。"],
+ ["SDK","sdk/include/LumaMotor.hpp","扫描电机的公开配置、串口信息与状态类型。","同时包含模拟振镜 MotorConfig 与控越 RS485 配置 Rs485MotorConfig、MotorState，不依赖 Qt SerialPort。"],
+ ["SDK","sdk/include/LumaReconstruction.hpp","中心线参数、重建状态与点云导出格式的公开类型。","纯 C++ 结构体与格式枚举，买家侧无需依赖 OpenCV 或 PCL。"],
+ ["SDK","sdk/examples/main.cpp","买家示例：连接服务并读取一对图。","按位置传 host、port，可从环境读取令牌。示例不改动相机或电机。"],
+ ["SDK","sdk/examples/CMakeLists.txt","仅使用发布包中的头文件与静态库。","以 dist/sdk/examples 为源目录；相对路径 ../lib 指向已安装的库，不指向主工程中间产物。"],
+ ["SDK","sdk/client.cpp","把 C++ 方法转换成 HTTP JSON-RPC 请求。","跟踪 Connection::Send 与 CallMethodNamed。读取图像时校验 Gray8 长度，使用 Windows Crypt32 解码 Base64。"],
+ ["RPC","rpc/wire.hpp","C++ 数据类型的 JSON 序列化映射。","修改字段时同时检查公共头文件、序列化映射和远程调用方。图像走独立的 Base64 路径。"],
+ ["RPC","rpc/server.hpp","封装监听器生命周期，隐藏 HTTP 细节。","Impl 使 main.cpp 无需包含网络库头文件。Server 使用的 Engine 必须活得更久。"],
+ ["RPC","rpc/server.cpp","注册设备与标定方法，完成鉴权、分发、预览编码。","标定采样从 Engine 取得原图副本，其余长任务提交给 CalibrationWorker。"],
+ ["标定","core/calibration/calibrator.hpp","标定算法的内部契约。","保存样本与 OpenCV 矩阵，算法不引用 Qt 控件或厂商 SDK。"],
+ ["标定","core/calibration/calibrator.cpp","从旧工程迁移的相机标定算法。","棋盘格／圆点检测、mono_left／mono_right／stereo、YAML 与校正预览。"],
+ ["标定","core/calibration/service.hpp","RPC 后台标定会话接口。","命令提交后立即返回，使用 status 查询 busy 和 error。"],
+ ["标定","core/calibration/service.cpp","独立标定工作线程与共享会话。","锁只保护已发布状态，耗时检测与求解在专用工作线程执行。"],
+ ["重建","core/reconstruction/centerline.hpp","中心线提取抽象接口 ICenterlineExtractor 与算法注册表。","通过接口与注册表实现算法完全解耦，可随时插入新中心线算法而不改重建主流程。"],
+ ["重建","core/reconstruction/centerline.cpp","内置灰度重心法、Steger 亚像素算法与参数校验实现。","灰度重心法走阈值加权中心；Steger 基于高斯一二阶导数与 2×2 Hessian 特征分解求法向亚像素中心。"],
+ ["重建","core/reconstruction/reconstructor.hpp","双目极线校正与 Q 矩阵三角测量类声明。","仅依赖 ICenterlineExtractor 与 OpenCV，不依赖 Qt、电机或相机驱动。"],
+ ["重建","core/reconstruction/reconstructor.cpp","双目极线校正、同行匹配与三角测量实现。","使用标定外参/基线导出的完整 4×4 Q 矩阵恢复三维坐标（mm）。"],
+ ["重建","core/reconstruction/service.hpp","独立后台算法工作线程服务接口。","非阻塞有界队列收帧、实时发布预览点云与完整点云导出。"],
+ ["重建","core/reconstruction/service.cpp","后台算法线程循环与会话生命周期管理。","电机扫描去程期间持续消费帧，去程结束后自动处理完剩余帧并定格点云。"],
+ ["设备","core/devices.hpp","定义双目相机、振镜与重建算法接口。","Devices 用独占指针管理适配器。真实驱动应在工作线程创建和释放，并保证 stop 不抛异常。"],
+    ["设备","core/simulator.cpp","模拟固定双目和正弦扫动的振镜。","背景只构造一次，两眼有横向偏移。capture 用当前角度生成亮线，不属于图像处理或重建算法。"],
+    ["设备","core/daheng.cpp","大恒 Galaxy 相机适配器。","按序列号打开一台或两台相机，配置连续采集，复制 Mono8/Bayer8 帧并在异常路径归还 SDK 缓冲区。"],
+ ["设备","core/motor/rs485.hpp","控越 RS485 协议编帧函数与工厂声明。","纯 C++ 协议计算接口（0x3E/0xA6/0x81、校验和、角度与速度换算），便于单测直接验证。"],
+ ["设备","core/motor/rs485.cpp","从旧工程迁移的 RS485 串口电机适配器。","QSerialPort 通讯、CH340 串口枚举、去程定时自动 72000 dps 高速回程状态机及测试夹具。"],
+ ["设备","core/engine.hpp","集中持有设备、定时器和最新快照。","Engine 是 QObject，线程由入口决定，控制接口没有直接暴露给 UI。"],
+ ["设备","core/engine.cpp","设备启停、配置校验与采集循环。","tick 读取角度并采集，将一对图交给可选算法。异常触发停机，故障记录在 status.fault。"],
+ ["界面","ui/window.ui","Qt Designer 主窗口表单：布局、控件、样式与参数范围。","打开设计模式调整布局。查看 customwidgets 节点了解三个预览区怎样关联到 views.hpp 中的两种自定义视图。"],
+ ["界面","ui/window.hpp","定义窗口状态、异步回调与未提交编辑。","区分正在运行的请求、等待的控制命令、相机与振镜各自的编辑状态。"],
+ ["界面","ui/window.cpp","连接按钮、轮询、SDK 与显示控件。","从 request 进入 QtConcurrent，再跟踪 watcher 的 finished 回调。display 只在 UI 线程更新控件。"],
+ ["界面","ui/calibration_dialog.ui","单目／双目标定的 Designer 表单。","模式、板型、样本管理、两幅图像、误差和 YAML 操作。"],
+ ["界面","ui/calibration_dialog.hpp","标定窗口的异步请求与界面状态。","界面不包含 OpenCV 算法，只引用公开 SDK。"],
+ ["界面","ui/calibration_dialog.cpp","通过 RPC 实现标定交互。","默认每约 50 ms 请求实时预览，样本页每约 200 ms 查询状态；revision 变化后获取标定快照，YAML 在客户端本机读写。"],
+ ["界面","ui/motor_dialog.ui","RS485 扫描电机配置的 Qt Designer 表单。","串口、CH340 过滤、波特率、地址、速度、起止/测试角度、状态与运动控制按钮布局。"],
+ ["界面","ui/motor_dialog.hpp","电机配置窗口的异步 RPC 状态与队列定义。","独立单线程 QThreadPool 避免并发连接；不直接依赖 QSerialPort。"],
+ ["界面","ui/motor_dialog.cpp","通过 RPC 实现串口枚举、连接与扫描控制。","200 ms 定时轮询 motor.status，支持测试定位、运行扫描、停止、高速回初始位与确定保存。"],
+ ["采图","capture_tool/recorder.hpp","高速内存缓冲队列与多线程并行落盘器接口。","支持 PNG/BMP/PGM、左右分目录/同目录自定义前缀命名与内存上限保护。"],
+ ["采图","capture_tool/recorder.cpp","内存缓冲与多线程写盘实现（含零压缩 Top-Down 灰度 BMP 编码）。","采集线程零拷贝入队，扫描结束后后台自动把缓冲区剩余图像全部落盘并生成 frames.csv。"],
+ ["采图","capture_tool/session.hpp","专用采图软件的设备线程引擎接口。","进程内直连 IStereoCamera 与 IMotor，避免网络序列化开销。"],
+ ["采图","capture_tool/session.cpp","相机、RS485 电机、去程自动采图与配置持久化调度。","默认曝光 10000 us 抑制 50 Hz 灯光频闪；去程采图、回程自动刷盘。"],
+ ["采图","capture_tool/capture_window.ui","LumaCaptureTool 主界面 Qt Designer 表单。","大尺寸双目预览、底部缓存/落盘进度监控卡片、右侧相机/电机/存储命名配置栏。"],
+ ["采图","capture_tool/capture_window.cpp","主窗口交互、实时命名样例预览与安全退出防丢图确认。","30 Hz 刷新预览与缓存状态，扫描及落盘期间自动锁定命名规则。"],
+ ["采图","capture_tool/capture_motor_dialog.cpp","复用 motor_dialog.ui 的进程内电机配置弹窗。","直接安全投递到 CaptureSensorCore 线程配置和调试 RS485 串口电机。"],
+ ["采图","capture_tool/main.cpp","LumaCaptureTool 入口，管理设备线程与安全刷盘退出。","退出前等待内存缓冲区剩余图像全部落盘。"],
+ ["界面","ui/views.hpp","相机图像和点云视图的输入契约。","两个视图只接受数据，不持有设备，也不发 RPC。"],
+ ["界面","ui/views.cpp","按原始宽高比显示双目图和点云占位。","Gray8 从 SDK 传入后转成独立的 QImage；点云视图只做简单投影，可在此替换渲染器。"],
+ ["界面","ui/icons.qrc","将 Lucide 图标编入 exe。","图标从 :/icons 读取，许可见 ui/icons/LICENSE。"],
+    ["验收","tests/smoke.py","独立测试 RPC、模拟设备、SDK、Galaxy 适配器和关闭流程。","临时端口与随机令牌隔离测试实例。GalaxyFixture 覆盖无设备、单目、双目、断流和异常回收。"],
+    ["验收","tests/galaxy_fixture.cpp","Galaxy C API 测试替身。","只在显式构建 GalaxyFixture 时使用，不替换真实相机运行库。"],
+ ["验收","tests/calibration_scenarios.py","合成标定板与 RPC 全流程测试。","已知焦距和基线，从图像检测角点，验证误差、矩阵和 YAML。"],
+ ["验收","tests/calibration_ui.cpp","Qt 进程内表单测试。","通过 SDK 访问隔离测试服务，验证单目／双目按钮及最小尺寸布局。"],
+ ["验收","tests/motor_test.cpp","RS485 协议帧与状态机单元测试。","验证 0x81 停止、0xA6 正向/高速回程帧字节与校验和、越界参数拒绝及自动回程切换。"],
+ ["验收","tests/reconstruction_test.cpp","中心线解耦、双目三角测量与点云导出单元测试。","覆盖灰度重心亚像素精度、自定义算法插拔、已知 3D 几何重建误差与 PCD/PLY 文件校验。"],
+ ["验收","tests/capture_recorder_test.cpp","高速采图缓存与多线程落盘单元测试。","校验 l1/r1 命名规则、1280x1024 突发 40 帧零丢帧 BMP/PNG 落盘与中文路径支持。"],
+ ["验收","docs/learning/sources.cmake","生成离线手册的源码快照。","每次构建刷新 sources.js。工程版包括内部源码，安装只取公开 SDK 头文件与示例。"]
+];
+const sources=window.sources||{}, files=guide.filter(f=>Object.hasOwn(sources,f[1]));
+const key="luma-line-single-v1:"+location.pathname;
+let read=new Set(), current=0, phase="全部";
+try{read=new Set(JSON.parse(localStorage.getItem(key)||"[]"))}catch{}
+$("edition").textContent=Object.hasOwn(sources,"main.cpp")?"工程版 · 构建时更新的源码快照。选择文件可查看带行号的实现与阅读重点。":files.length?"交付版 · 仅附 SDK 公开头文件与独立示例，内部源码不随包发布。":"未加载 sources.js，请在项目中构建 learning 目标并保持文件与本页同目录。";
+function el(tag,text,cls){
+  const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;
+}
+function render(){
+  const total=files.filter(f=>read.has(f[1])).length;
+  $("count").textContent=`${total} / ${files.length}`;$("progress").max=files.length||1;$("progress").value=total;
+  $("tabs").replaceChildren();$("route").replaceChildren();
+  for(const name of new Set(["全部",...files.map(f=>f[0])])){
+    const b=el("button",name);b.setAttribute("aria-pressed",phase===name);
+    b.onclick=()=>{phase=name;render()};$("tabs").append(b);
+  }
+  files.forEach(([group,path,desc],i)=>{
+    if(phase!=="全部"&&group!==phase)return;
+    const b=el("button","",read.has(path)?"read":"");
+    b.append(el("span",String(i+1).padStart(2,"0"),"num"),el("span",path,"filename"),el("span",desc,"small"));
+    b.onclick=()=>show(i);$("route").append(b);
+  });
+  document.querySelectorAll("#tree button").forEach(b=>b.classList.toggle("read",read.has(b.dataset.path)));
+}
+function tree(){
+  const filter=$("search").value.trim().toLowerCase(),dirs=new Map();
+  $("tree").replaceChildren();
+  files.forEach((f,i)=>{
+    if(!f.join(" ").toLowerCase().includes(filter))return;
+    const parts=f[1].split("/"),name=parts.pop();if(!parts.length)parts.push("根目录");
+    let parent=$("tree"),id="";
+    for(const part of parts){
+      id+="/"+part;
+      if(!dirs.has(id)){
+        const d=el("details","");d.open=true;d.append(el("summary",part));parent.append(d);dirs.set(id,d);
+      }
+      parent=dirs.get(id);
+    }
+    const b=el("button",name,read.has(f[1])?"read":"");b.dataset.path=f[1];b.onclick=()=>show(i);parent.append(b);
+  });
+  if(!dirs.size)$("tree").textContent="没有匹配文件";
+}
+function show(i){
+  current=i;
+  const [,path,desc,focus]=files[i];
+  $("path").textContent=path;$("purpose").textContent=desc;$("focus").textContent=focus;
+  $("read").checked=read.has(path);$("previous").disabled=i===0;$("next").disabled=i===files.length-1;
+  $("source").replaceChildren(...sources[path].trimEnd().split("\n").map((line,j)=>{
+    const s=el("span",line||" ");s.dataset.line=j+1;return s;
+  }));
+  if(!$("reader").open)$("reader").showModal();
+  $("source").scrollTo(0,0);
+}
+$("search").oninput=tree;$("close").onclick=()=>$("reader").close();
+$("previous").onclick=()=>show(current-1);$("next").onclick=()=>show(current+1);
+$("read").onchange=()=>{
+  const path=files[current][1];if($("read").checked)read.add(path);else read.delete(path);
+  try{localStorage.setItem(key,JSON.stringify([...read]))}catch{}
+  render();
+};
+tree();render();
+</script>
+</body>
+</html>

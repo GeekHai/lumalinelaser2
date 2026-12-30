@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>CaptureWindow</class>
+ <widget class="QWidget" name="CaptureWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1240</width><height>780</height></rect></property>
+  <property name="minimumSize"><size><width>980</width><height>660</height></size></property>
+  <property name="windowTitle"><string>LumaCaptureTool  |  双目高速采图软件</string></property>
+  <property name="styleSheet"><string notr="true">
+QWidget {color:#243b41;font:14px 'Microsoft YaHei UI'}
+#CaptureWindow {background:#edf2f3}
+#bar {background:#162e34}
+#brand {font:bold 21px 'Segoe UI';color:white}
+#product {color:#b7c9cc}
+#deviceLabel {color:#73dec6;font-size:13px}
+#panel {background:white}
+#panelScroll, #panelContent {background:white;border:0}
+#recorderCard {background:white;border:1px solid #d4e0e1;border-radius:6px}
+#previewTitle, #cameraTitle, #motorTitle, #saveTitle, #recorderTitle {font-size:15px;font-weight:bold}
+#frameInfo, #frameRates, #sessionPath, #metricsLabel, #namingPreview, #sourceFooter {color:#597077;font-size:12px}
+#namingPreview {background:#f4f8f8;border:1px solid #dbe4e4;border-radius:4px;padding:6px 8px;color:#0e625b;font-family:Consolas,'Microsoft YaHei UI'}
+#rs485Summary {color:#42585e;font-size:13px;background:#f4f8f8;border:1px solid #dbe4e4;border-radius:4px;padding:8px 10px}
+#angle {color:#08776c;font:bold 15px Consolas}
+#recorderState {color:#087b71;font-weight:bold}
+#message {color:#ae4c14;font-size:12px}
+#left, #right {background:#10191d}
+#leftTag, #rightTag {color:white;background:rgba(14,30,34,205);font-size:12px;border-radius:3px;padding:4px 8px}
+#panelLine, #panelLine2, #footerLine {background:#dbe4e4}
+QPushButton,QAbstractSpinBox,QComboBox,QLineEdit {background:white;border:1px solid #c1cfd0;border-radius:4px;min-height:30px;padding:0 8px}
+QPushButton:hover,QAbstractSpinBox:focus,QComboBox:focus,QLineEdit:focus {border-color:#108878;background:#f1fbf9}
+QPushButton:pressed {background:#d7eeeb}
+#acquire, #scanButton {background:#087b71;border-color:#087b71;color:white;font-weight:bold}
+#acquire:hover, #scanButton:hover {background:#08665f}
+#scanButton {min-height:36px}
+QPushButton:disabled {color:#889b9e;background:#eff4f4;border-color:#e2eaea}
+#acquire:disabled, #scanButton:disabled {color:#889b9e;background:#eff4f4;border-color:#e2eaea}
+#motorConfig, #openFolder {color:white;background:#27474e;border:1px solid #476269}
+#motorConfig:hover, #openFolder:hover {background:#386069}
+QProgressBar {border:1px solid #c1cfd0;border-radius:4px;background:#eff4f4;text-align:center;min-height:18px;font-size:12px}
+QProgressBar::chunk {background:#108878;border-radius:3px}
+  </string></property>
+  <layout class="QVBoxLayout" name="mainLayout" stretch="0,1,0,0">
+   <property name="spacing"><number>0</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QWidget" name="bar" native="true">
+     <layout class="QHBoxLayout" name="headerLayout" stretch="0,0,0,1,0,0">
+      <property name="spacing"><number>12</number></property>
+      <property name="leftMargin"><number>20</number></property>
+      <property name="topMargin"><number>12</number></property>
+      <property name="rightMargin"><number>20</number></property>
+      <property name="bottomMargin"><number>12</number></property>
+      <item><widget class="QLabel" name="logo"><property name="minimumSize"><size><width>30</width><height>30</height></size></property></widget></item>
+      <item><widget class="QLabel" name="brand"><property name="text"><string>LumaCaptureTool</string></property></widget></item>
+      <item><widget class="QLabel" name="product"><property name="text"><string>双目高速采图软件</string></property></widget></item>
+      <item><widget class="QLabel" name="deviceLabel"><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property><property name="text"><string>正在初始化设备…</string></property></widget></item>
+      <item><widget class="QPushButton" name="motorConfig"><property name="text"><string>  电机配置</string></property></widget></item>
+      <item><widget class="QPushButton" name="openFolder"><property name="text"><string>  打开保存目录</string></property></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="bodyLayout" stretch="1,0">
+     <property name="spacing"><number>0</number></property>
+     <item>
+      <layout class="QVBoxLayout" name="viewsLayout" stretch="0,0,1,0">
+       <property name="spacing"><number>10</number></property>
+       <property name="leftMargin"><number>18</number></property>
+       <property name="topMargin"><number>14</number></property>
+       <property name="rightMargin"><number>18</number></property>
+       <property name="bottomMargin"><number>14</number></property>
+       <item>
+        <layout class="QHBoxLayout" name="previewHeading" stretch="0,1,0">
+         <item><widget class="QLabel" name="previewIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+         <item><widget class="QLabel" name="previewTitle"><property name="text"><string>双目实时预览</string></property></widget></item>
+         <item><widget class="QLabel" name="frameInfo"><property name="text"><string>等待图像</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="frameRates"><property name="text"><string>采集 — FPS  ·  预览 — FPS</string></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="stereoLayout" stretch="1,1">
+         <property name="spacing"><number>10</number></property>
+         <item>
+          <widget class="luma::CameraView" name="left">
+           <layout class="QVBoxLayout" name="leftOverlay">
+            <property name="leftMargin"><number>10</number></property>
+            <property name="topMargin"><number>10</number></property>
+            <item alignment="Qt::AlignLeft|Qt::AlignTop"><widget class="QLabel" name="leftTag"><property name="text"><string>L   左相机</string></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="luma::CameraView" name="right">
+           <layout class="QVBoxLayout" name="rightOverlay">
+            <property name="leftMargin"><number>10</number></property>
+            <property name="topMargin"><number>10</number></property>
+            <item alignment="Qt::AlignLeft|Qt::AlignTop"><widget class="QLabel" name="rightTag"><property name="text"><string>R   右相机</string></property></widget></item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QWidget" name="recorderCard" native="true">
+         <layout class="QVBoxLayout" name="recorderLayout">
+          <property name="spacing"><number>8</number></property>
+          <property name="leftMargin"><number>14</number></property>
+          <property name="topMargin"><number>12</number></property>
+          <property name="rightMargin"><number>14</number></property>
+          <property name="bottomMargin"><number>12</number></property>
+          <item>
+           <layout class="QHBoxLayout" name="recorderHeader" stretch="0,1,0">
+            <item><widget class="QLabel" name="recorderTitle"><property name="text"><string>高速缓存与异步落盘监控</string></property></widget></item>
+            <item><widget class="QLabel" name="recorderState"><property name="text"><string>待机（点击右侧「启动扫描并采图」开始）</string></property></widget></item>
+            <item><widget class="QLabel" name="writeRateLabel"><property name="text"><string>写盘：0.0 fps</string></property></widget></item>
+           </layout>
+          </item>
+          <item><widget class="QProgressBar" name="saveProgress"><property name="value"><number>0</number></property><property name="format"><string>已保存 %v / %m 帧</string></property></widget></item>
+          <item><widget class="QLabel" name="metricsLabel"><property name="text"><string>已采集：0 帧  |  已保存：0 帧  |  内存缓冲待写：0 帧 (0.0 / 2048 MB)  |  丢帧：0</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+          <item><widget class="QLabel" name="sessionPath"><property name="text"><string>当前保存目录：尚未开始扫描</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <widget class="QWidget" name="panel" native="true">
+       <property name="minimumSize"><size><width>340</width><height>0</height></size></property>
+       <property name="maximumSize"><size><width>340</width><height>16777215</height></size></property>
+       <layout class="QVBoxLayout" name="panelOuterLayout">
+        <property name="spacing"><number>0</number></property>
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <item>
+         <widget class="QScrollArea" name="panelScroll">
+          <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+          <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property>
+          <property name="widgetResizable"><bool>true</bool></property>
+          <widget class="QWidget" name="panelContent">
+           <layout class="QVBoxLayout" name="panelLayout">
+            <property name="spacing"><number>10</number></property>
+            <property name="leftMargin"><number>18</number></property>
+            <property name="topMargin"><number>16</number></property>
+            <property name="rightMargin"><number>18</number></property>
+            <property name="bottomMargin"><number>16</number></property>
+            <item>
+             <layout class="QHBoxLayout" name="cameraHeading" stretch="0,1">
+              <item><widget class="QLabel" name="cameraIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+              <item><widget class="QLabel" name="cameraTitle"><property name="text"><string>相机配置</string></property></widget></item>
+             </layout>
+            </item>
+            <item>
+             <layout class="QFormLayout" name="cameraForm">
+              <property name="horizontalSpacing"><number>22</number></property>
+              <item row="0" column="0"><widget class="QLabel" name="exposureLabel"><property name="text"><string>曝光时间</string></property></widget></item>
+              <item row="0" column="1"><widget class="QSpinBox" name="exposure"><property name="minimum"><number>100</number></property><property name="maximum"><number>50000</number></property><property name="singleStep"><number>500</number></property><property name="value"><number>10000</number></property><property name="suffix"><string>  μs</string></property></widget></item>
+              <item row="1" column="0"><widget class="QLabel" name="gainLabel"><property name="text"><string>模拟增益</string></property></widget></item>
+              <item row="1" column="1"><widget class="QSpinBox" name="gain"><property name="minimum"><number>0</number></property><property name="maximum"><number>24</number></property><property name="value"><number>3</number></property><property name="suffix"><string>  dB</string></property></widget></item>
+              <item row="2" column="0"><widget class="QLabel" name="fpsLabel"><property name="text"><string>采集帧率</string></property></widget></item>
+              <item row="2" column="1"><widget class="QSpinBox" name="fps"><property name="minimum"><number>1</number></property><property name="maximum"><number>90</number></property><property name="value"><number>20</number></property><property name="suffix"><string>  fps</string></property></widget></item>
+             </layout>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="cameraButtons" stretch="1,0,0">
+              <item><widget class="QPushButton" name="acquire"><property name="text"><string>暂停采集</string></property></widget></item>
+              <item><widget class="QPushButton" name="applyCamera"><property name="enabled"><bool>false</bool></property><property name="text"><string> 应用</string></property></widget></item>
+              <item><widget class="QPushButton" name="resetCamera"><property name="enabled"><bool>false</bool></property><property name="minimumSize"><size><width>34</width><height>0</height></size></property><property name="maximumSize"><size><width>34</width><height>16777215</height></size></property><property name="toolTip"><string>撤销未应用的更改</string></property></widget></item>
+             </layout>
+            </item>
+            <item><widget class="QFrame" name="panelLine"><property name="minimumSize"><size><width>0</width><height>1</height></size></property><property name="maximumSize"><size><width>16777215</width><height>1</height></size></property></widget></item>
+            <item>
+             <layout class="QHBoxLayout" name="motorHeading" stretch="0,1,0">
+              <item><widget class="QLabel" name="motorIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+              <item><widget class="QLabel" name="motorTitle"><property name="text"><string>扫描与电机</string></property></widget></item>
+              <item><widget class="QLabel" name="angle"><property name="text"><string>0.00°</string></property></widget></item>
+             </layout>
+            </item>
+            <item><widget class="QLabel" name="rs485Summary"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>正在读取电机状态…</string></property></widget></item>
+            <item>
+             <layout class="QFormLayout" name="simMotorForm">
+              <property name="horizontalSpacing"><number>22</number></property>
+              <item row="0" column="0"><widget class="QLabel" name="amplitudeLabel"><property name="text"><string>模拟摆幅</string></property></widget></item>
+              <item row="0" column="1"><widget class="QDoubleSpinBox" name="amplitude"><property name="minimum"><double>1.0</double></property><property name="maximum"><double>20.0</double></property><property name="value"><double>8.0</double></property><property name="suffix"><string>  °</string></property></widget></item>
+              <item row="1" column="0"><widget class="QLabel" name="frequencyLabel"><property name="text"><string>模拟频率</string></property></widget></item>
+              <item row="1" column="1"><widget class="QDoubleSpinBox" name="frequency"><property name="minimum"><double>0.05</double></property><property name="maximum"><double>5.0</double></property><property name="singleStep"><double>0.05</double></property><property name="value"><double>0.25</double></property><property name="suffix"><string>  Hz</string></property></widget></item>
+             </layout>
+            </item>
+            <item><widget class="QPushButton" name="scanButton"><property name="text"><string>  启动扫描并采图</string></property></widget></item>
+            <item>
+             <layout class="QHBoxLayout" name="motorActions" stretch="1,1">
+              <item><widget class="QPushButton" name="returnMotorFast"><property name="text"><string>快速回初始位</string></property></widget></item>
+              <item><widget class="QPushButton" name="openMotorConfig"><property name="text"><string>电机配置…</string></property></widget></item>
+             </layout>
+            </item>
+            <item><widget class="QFrame" name="panelLine2"><property name="minimumSize"><size><width>0</width><height>1</height></size></property><property name="maximumSize"><size><width>16777215</width><height>1</height></size></property></widget></item>
+            <item>
+             <layout class="QHBoxLayout" name="saveHeading" stretch="0,1">
+              <item><widget class="QLabel" name="saveIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+              <item><widget class="QLabel" name="saveTitle"><property name="text"><string>存储与命名规则</string></property></widget></item>
+             </layout>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="dirLayout" stretch="1,0">
+              <item><widget class="QLineEdit" name="outputDir"><property name="placeholderText"><string>选择保存目录</string></property></widget></item>
+              <item><widget class="QPushButton" name="browseDir"><property name="text"><string>浏览…</string></property></widget></item>
+             </layout>
+            </item>
+            <item><widget class="QCheckBox" name="createSessionFolder"><property name="text"><string>每次扫描自动按时间戳建子目录</string></property><property name="checked"><bool>true</bool></property></widget></item>
+            <item><widget class="QCheckBox" name="separateFolders"><property name="text"><string>左右相机分目录保存 (left / right)</string></property><property name="checked"><bool>true</bool></property></widget></item>
+            <item>
+             <layout class="QFormLayout" name="namingForm">
+              <property name="horizontalSpacing"><number>22</number></property>
+              <item row="0" column="0"><widget class="QLabel" name="leftPrefixLabel"><property name="text"><string>左图前缀</string></property></widget></item>
+              <item row="0" column="1"><widget class="QLineEdit" name="leftPrefix"><property name="text"><string>l</string></property></widget></item>
+              <item row="1" column="0"><widget class="QLabel" name="rightPrefixLabel"><property name="text"><string>右图前缀</string></property></widget></item>
+              <item row="1" column="1"><widget class="QLineEdit" name="rightPrefix"><property name="text"><string>r</string></property></widget></item>
+              <item row="2" column="0"><widget class="QLabel" name="startIndexLabel"><property name="text"><string>起始编号</string></property></widget></item>
+              <item row="2" column="1"><widget class="QSpinBox" name="startIndex"><property name="minimum"><number>0</number></property><property name="maximum"><number>999999</number></property><property name="value"><number>1</number></property></widget></item>
+              <item row="3" column="0"><widget class="QLabel" name="zeroPadLabel"><property name="text"><string>编号补零</string></property></widget></item>
+              <item row="3" column="1"><widget class="QSpinBox" name="zeroPadWidth"><property name="minimum"><number>0</number></property><property name="maximum"><number>8</number></property><property name="value"><number>0</number></property><property name="specialValueText"><string>不补零 (1, 2…)</string></property><property name="suffix"><string>  位</string></property></widget></item>
+              <item row="4" column="0"><widget class="QLabel" name="formatLabel"><property name="text"><string>保存格式</string></property></widget></item>
+              <item row="4" column="1">
+               <widget class="QComboBox" name="formatCombo">
+                <item><property name="text"><string>PNG（无损快速）</string></property></item>
+                <item><property name="text"><string>BMP（极速无压缩）</string></property></item>
+                <item><property name="text"><string>PGM（原始灰度）</string></property></item>
+               </widget>
+              </item>
+              <item row="5" column="0"><widget class="QLabel" name="bufferLabel"><property name="text"><string>内存缓冲</string></property></widget></item>
+              <item row="5" column="1"><widget class="QSpinBox" name="maxBufferMB"><property name="minimum"><number>128</number></property><property name="maximum"><number>8192</number></property><property name="singleStep"><number>256</number></property><property name="value"><number>2048</number></property><property name="suffix"><string>  MB</string></property></widget></item>
+             </layout>
+            </item>
+            <item><widget class="QLabel" name="namingPreview"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>示例：left/l1.png  |  right/r1.png</string></property></widget></item>
+            <item><spacer name="panelStretch"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>16</height></size></property></spacer></item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item><widget class="QFrame" name="footerLine"><property name="minimumSize"><size><width>0</width><height>1</height></size></property><property name="maximumSize"><size><width>16777215</width><height>1</height></size></property></widget></item>
+   <item>
+    <layout class="QHBoxLayout" name="footerLayout" stretch="0,0,1">
+     <property name="leftMargin"><number>18</number></property>
+     <property name="topMargin"><number>7</number></property>
+     <property name="rightMargin"><number>18</number></property>
+     <property name="bottomMargin"><number>7</number></property>
+     <item><widget class="QLabel" name="activityIcon"><property name="minimumSize"><size><width>18</width><height>18</height></size></property></widget></item>
+     <item><widget class="QLabel" name="sourceFooter"><property name="text"><string>进程内直连高速采图 · 零序列化开销</string></property></widget></item>
+     <item><widget class="QLabel" name="message"><property name="alignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>luma::CameraView</class>
+   <extends>QWidget</extends>
+   <header location="local">views.hpp</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>
