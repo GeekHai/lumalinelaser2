@@ -44,14 +44,16 @@ struct RobotState {
     std::string message;
 };
 
-// 手眼标定参数（标准 OpenCV 棋盘格 + calibrateHandEye）
+// 手眼标定参数（支持 OpenCV 标准棋盘格 / 对称圆点阵 / 非对称圆点阵 + calibrateHandEye）
 struct HandEyeOptions {
     std::string mode = "eye_in_hand";   // "eye_in_hand" | "eye_to_hand"
     std::string cameraEye = "left";     // "left" | "right"
     std::string method = "tsai";        // "tsai" | "park" | "horaud" | "andreff" | "daniilidis"
-    int columns = 9;                    // 棋盘格内角点列数
-    int rows = 6;                       // 棋盘格内角点行数
-    double spacingMm = 25.0;            // 棋盘格单格边长 (mm)
+    std::string pattern = "chessboard"; // "chessboard" | "symmetric_circles" | "asymmetric_circles"
+    bool lightCirclesOnDark = false;    // false: 白底黑圆, true: 黑底白圆（仅圆点板生效）
+    int columns = 9;                    // 特征点列数（内角点或圆点列数）
+    int rows = 6;                       // 特征点行数（内角点或圆点行数）
+    double spacingMm = 25.0;            // 格距 (mm)；非对称圆点为相邻行距 d（同行相邻圆心距 2d）
     int requiredSamples = 12;           // 目标样本数 (3..100)
 };
 

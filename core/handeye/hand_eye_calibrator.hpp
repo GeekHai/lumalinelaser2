@@ -7,7 +7,7 @@
 namespace luma {
 
 /*
-标准 OpenCV 棋盘格手眼标定与双模式验证核心（不依赖 Qt 或 AUBO SDK，便于独立单测）。
+标准 OpenCV 标定板（棋盘格 / 对称圆点阵 / 非对称圆点阵）手眼标定与双模式验证核心（不依赖 Qt 或 AUBO SDK）。
 - 姿态约定与 AUBO ARCS 一致：ZYX 内旋欧拉角 (rx, ry, rz)，R = Rz(rz) * Ry(ry) * Rx(rx)，单位度；
 - 长度统一为毫米 (mm)；
 - Eye-in-Hand 返回 H = T_tool_cam（相机在法兰/TCP 坐标系下的位姿）；

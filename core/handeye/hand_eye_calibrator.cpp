@@ -1,6 +1,7 @@
 #include "hand_eye_calibrator.hpp"
 #include "../calibration/calibrator.hpp"
 #include <opencv2/calib3d.hpp>
+#include <opencv2/features2d.hpp>
 #include <opencv2/imgproc.hpp>
 #include <algorithm>
 #include <cmath>
@@ -71,6 +72,55 @@ void writeStereoFrameFromBgr(const cv::Mat &bgr, StereoFrame &frame, bool isRigh
     for (int y = 0; y < gray.rows; ++y) {
         std::copy_n(gray.ptr<std::uint8_t>(y), gray.cols, dst.data() + y * gray.cols);
     }
+}
+
+std::string patternDisplayName(const std::string &pattern) {
+    if (pattern == "symmetric_circles") return "对称圆点阵";
+    if (pattern == "asymmetric_circles") return "非对称圆点阵";
+    return "棋盘格";
+}
+
+bool detectBoard(const cv::Mat &gray, const HandEyeOptions &o, std::vector<cv::Point2f> &points) {
+    const cv::Size board(o.columns, o.rows);
+    if (o.pattern == "chessboard") {
+        const bool found = cv::findChessboardCorners(
+            gray, board, points, cv::CALIB_CB_ADAPTIVE_THRESH | cv::CALIB_CB_NORMALIZE_IMAGE);
+        if (found) {
+            cv::cornerSubPix(gray, points, {11, 11}, {-1, -1},
+                             {cv::TermCriteria::EPS | cv::TermCriteria::COUNT, 30, 0.001});
+        }
+        return found;
+    }
+
+    // 圆形标定板：黑底白圆先反色为白底黑圆，以统一使用 SimpleBlobDetector 暗斑检测
+    cv::Mat work = o.lightCirclesOnDark ? (255 - gray) : gray;
+    cv::SimpleBlobDetector::Params params;
+    params.minThreshold = 20.f;
+    params.maxThreshold = 230.f;
+    params.thresholdStep = 10.f;
+    params.filterByColor = true;
+    params.blobColor = 0;
+    params.filterByArea = true;
+    params.minArea = 15.f;
+    params.maxArea = 100000.f;
+    // 大倾角手眼拍摄时圆点会投影成较扁椭圆，放宽圆度与惯性比门槛
+    params.filterByCircularity = true;
+    params.minCircularity = 0.55f;
+    params.filterByInertia = true;
+    params.minInertiaRatio = 0.20f;
+    params.filterByConvexity = true;
+    params.minConvexity = 0.75f;
+    auto detector = cv::SimpleBlobDetector::create(params);
+
+    const int baseFlag = (o.pattern == "symmetric_circles")
+        ? cv::CALIB_CB_SYMMETRIC_GRID
+        : cv::CALIB_CB_ASYMMETRIC_GRID;
+    points.clear();
+    if (cv::findCirclesGrid(work, board, points, baseFlag | cv::CALIB_CB_CLUSTERING, detector)) {
+        return true;
+    }
+    points.clear();
+    return cv::findCirclesGrid(work, board, points, baseFlag, detector);
 }
 
 std::string serializeHandEyeYaml(const HandEyeResult &r, const cv::Mat &H) {
@@ -173,17 +223,21 @@ void HandEyeCalibrator::validate(const HandEyeOptions &o) {
         throw std::invalid_argument("手眼模式必须是 eye_in_hand 或 eye_to_hand");
     if (o.cameraEye != "left" && o.cameraEye != "right")
         throw std::invalid_argument("相机选择必须是 left 或 right");
+    if (o.pattern != "chessboard" && o.pattern != "symmetric_circles" && o.pattern != "asymmetric_circles")
+        throw std::invalid_argument("标定板类型必须是 chessboard、symmetric_circles 或 asymmetric_circles");
     toCvMethod(o.method);
     if (o.columns < 2 || o.columns > 30 || o.rows < 2 || o.rows > 30 ||
         !std::isfinite(o.spacingMm) || o.spacingMm < 0.01 || o.spacingMm > 1000.0 ||
         o.requiredSamples < 3 || o.requiredSamples > 100) {
-        throw std::invalid_argument("棋盘格行列数(2..30)、边长(mm)或目标样本数(3..100)不合法");
+        throw std::invalid_argument("标定板行列数(2..30)、格距(mm)或目标样本数(3..100)不合法");
     }
 }
 
 void HandEyeCalibrator::configure(HandEyeOptions o) {
     validate(o);
-    const bool boardChanged = (o.columns != settings.columns || o.rows != settings.rows ||
+    const bool boardChanged = (o.pattern != settings.pattern ||
+                               o.lightCirclesOnDark != settings.lightCirclesOnDark ||
+                               o.columns != settings.columns || o.rows != settings.rows ||
                                std::abs(o.spacingMm - settings.spacingMm) > 1e-6 ||
                                o.cameraEye != settings.cameraEye);
     const bool modeChanged = (o.mode != settings.mode);
@@ -256,10 +310,13 @@ std::string HandEyeCalibrator::intrinsicsSummary() const {
 std::vector<cv::Point3f> HandEyeCalibrator::boardPoints() const {
     std::vector<cv::Point3f> pts;
     pts.reserve(static_cast<std::size_t>(settings.columns) * settings.rows);
+    const bool asym = (settings.pattern == "asymmetric_circles");
     for (int r = 0; r < settings.rows; ++r) {
         for (int c = 0; c < settings.columns; ++c) {
-            pts.emplace_back(static_cast<float>(c * settings.spacingMm),
-                             static_cast<float>(r * settings.spacingMm), 0.0f);
+            // 与 Calibrator::boardPoints() 完全一致：非对称圆点 x=(2c + r%2)*d, y=r*d
+            const double x = (asym ? (2 * c + (r % 2)) : c) * settings.spacingMm;
+            const double y = r * settings.spacingMm;
+            pts.emplace_back(static_cast<float>(x), static_cast<float>(y), 0.0f);
         }
     }
     return pts;
@@ -355,14 +412,10 @@ StereoFrame HandEyeCalibrator::addSample(const StereoFrame &frame, const RobotPo
     cv::Mat gray = cv::Mat(frame.height, frame.width, CV_8UC1,
                            const_cast<std::uint8_t *>(src.data())).clone();
     std::vector<cv::Point2f> corners;
-    const cv::Size board(settings.columns, settings.rows);
-    const bool found = cv::findChessboardCorners(
-        gray, board, corners, cv::CALIB_CB_ADAPTIVE_THRESH | cv::CALIB_CB_NORMALIZE_IMAGE);
-    if (!found) {
-        throw std::runtime_error("未检测到完整的标准棋盘格角点，请调整光照/角度/距离");
+    if (!detectBoard(gray, settings, corners)) {
+        throw std::runtime_error("未检测到完整的" + patternDisplayName(settings.pattern) +
+                                 "特征点，请核对行列数、极性及光照/角度/距离");
     }
-    cv::cornerSubPix(gray, corners, {11, 11}, {-1, -1},
-                     {cv::TermCriteria::EPS | cv::TermCriteria::COUNT, 30, 0.001});
 
     Sample sample;
     sample.gray = std::move(gray);
@@ -385,7 +438,7 @@ StereoFrame HandEyeCalibrator::addSample(const StereoFrame &frame, const RobotPo
 
     const auto &last = samples.back();
     std::ostringstream l1, l2;
-    l1 << "Sample #" << samples.size() << " (" << last.corners.size() << " corners)";
+    l1 << "Sample #" << samples.size() << " (" << last.corners.size() << " pts)";
     l2 << std::fixed << std::setprecision(1)
        << "Robot: (" << robotPose.xMm << ", " << robotPose.yMm << ", " << robotPose.zMm << ") mm";
     return renderAnnotated(last.gray, last.corners, 0, l1.str(), l2.str(), last.sequence);
@@ -616,12 +669,9 @@ StereoFrame HandEyeCalibrator::addVerifySample(const StereoFrame &frame, const R
     cv::Mat gray = cv::Mat(frame.height, frame.width, CV_8UC1,
                            const_cast<std::uint8_t *>(src.data())).clone();
     std::vector<cv::Point2f> corners;
-    if (!cv::findChessboardCorners(gray, cv::Size(settings.columns, settings.rows), corners,
-                                   cv::CALIB_CB_ADAPTIVE_THRESH | cv::CALIB_CB_NORMALIZE_IMAGE)) {
-        throw std::runtime_error("验证帧未检测到完整的标准棋盘格角点");
+    if (!detectBoard(gray, settings, corners)) {
+        throw std::runtime_error("验证帧未检测到完整的" + patternDisplayName(settings.pattern) + "特征点");
     }
-    cv::cornerSubPix(gray, corners, {11, 11}, {-1, -1},
-                     {cv::TermCriteria::EPS | cv::TermCriteria::COUNT, 30, 0.001});
 
     cv::Mat Tcb;
     double reprojErr = 0.0;

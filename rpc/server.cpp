@@ -284,7 +284,19 @@ struct Server::Impl {
                 if (!a[0].contains(field))
                     throw JsonRpcException(invalid_params, std::string("Missing handeye option: ") + field);
             for (const auto *field : {"columns", "rows", "requiredSamples"}) integer(a[0][field]);
-            handEye.configureHandEye(a[0].get<HandEyeOptions>());
+            HandEyeOptions opt;
+            opt.mode = a[0].at("mode").get<std::string>();
+            opt.cameraEye = a[0].at("cameraEye").get<std::string>();
+            opt.method = a[0].at("method").get<std::string>();
+            opt.pattern = a[0].contains("pattern") ? a[0].at("pattern").get<std::string>() : "chessboard";
+            if (a[0].contains("lightCirclesOnDark") && !a[0].at("lightCirclesOnDark").is_boolean())
+                throw JsonRpcException(invalid_params, "Expected boolean lightCirclesOnDark");
+            opt.lightCirclesOnDark = a[0].value("lightCirclesOnDark", false);
+            opt.columns = a[0].at("columns").get<int>();
+            opt.rows = a[0].at("rows").get<int>();
+            opt.spacingMm = a[0].at("spacingMm").get<double>();
+            opt.requiredSamples = a[0].at("requiredSamples").get<int>();
+            handEye.configureHandEye(std::move(opt));
             return true;
         });
         add("handeye.importCamera", {"yaml"}, [this](const json &a) {

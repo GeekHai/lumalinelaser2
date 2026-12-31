@@ -38,8 +38,8 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RobotConfig, source, host, port, username, pa
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RobotPose, xMm, yMm, zMm, rxDeg, ryDeg, rzDeg, valid, poseFrame)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(RobotState, config, connected, robotName, robotMode, steady,
     pose, fault, message)
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeOptions, mode, cameraEye, method, columns, rows,
-    spacingMm, requiredSamples)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeOptions, mode, cameraEye, method, pattern,
+    lightCirclesOnDark, columns, rows, spacingMm, requiredSamples)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeSampleSummary, index, sequence, robotPose,
     boardPoseCam, reprojErrorPx, cornerCount)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(HandEyeResult, mode, cameraEye, poseFrame, method, samples,

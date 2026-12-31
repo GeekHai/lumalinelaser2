@@ -286,6 +286,144 @@ void testEyeToHand() {
     std::cout << "[PASS] Eye-to-Hand (Park)\n";
 }
 
+// 渲染一张带透视投影的标准圆形标定板灰度图（支持对称/非对称、白底黑圆/黑底白圆）
+StereoFrame renderCirclesFrame(const cv::Mat &T_cam_board, const cv::Mat &K,
+                               int W, int H, int cols, int rows, double spacingMm,
+                               bool asymmetric, bool lightOnDark, std::uint64_t seq) {
+    const int texScale = 40;
+    const double padMm = spacingMm * 1.4;
+    const double maxX = (asymmetric ? (2 * (cols - 1) + 1) : (cols - 1)) * spacingMm;
+    const double maxY = (rows - 1) * spacingMm;
+    const double x0 = -padMm, x1 = maxX + padMm;
+    const double y0 = -padMm, y1 = maxY + padMm;
+    const double pxPerMm = texScale / spacingMm;
+    const int texW = static_cast<int>(std::ceil((x1 - x0) * pxPerMm));
+    const int texH = static_cast<int>(std::ceil((y1 - y0) * pxPerMm));
+    const cv::Scalar bg(lightOnDark ? 25 : 240);
+    const cv::Scalar fg(lightOnDark ? 240 : 25);
+    cv::Mat tex(texH, texW, CV_8UC1, bg);
+    const int radiusPx = static_cast<int>(std::round(0.28 * spacingMm * pxPerMm));
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < cols; ++c) {
+            const double xm = (asymmetric ? (2 * c + (r % 2)) : c) * spacingMm;
+            const double ym = r * spacingMm;
+            const cv::Point center(static_cast<int>(std::round((xm - x0) * pxPerMm)),
+                                   static_cast<int>(std::round((ym - y0) * pxPerMm)));
+            cv::circle(tex, center, radiusPx, fg, cv::FILLED, cv::LINE_AA);
+        }
+    }
+
+    const std::vector<cv::Point3f> quad3 = {
+        {float(x0), float(y0), 0.f}, {float(x1), float(y0), 0.f},
+        {float(x1), float(y1), 0.f}, {float(x0), float(y1), 0.f},
+    };
+    cv::Mat rvec, tvec = T_cam_board(cv::Rect(3, 0, 1, 3)).clone();
+    cv::Rodrigues(T_cam_board(cv::Rect(0, 0, 3, 3)), rvec);
+    std::vector<cv::Point2f> dstQuad;
+    cv::projectPoints(quad3, rvec, tvec, K, cv::Mat::zeros(1, 5, CV_64F), dstQuad);
+
+    const std::vector<cv::Point2f> srcQuad = {
+        {0.f, 0.f}, {float(texW - 1), 0.f},
+        {float(texW - 1), float(texH - 1)}, {0.f, float(texH - 1)},
+    };
+    const cv::Mat hom = cv::getPerspectiveTransform(srcQuad, dstQuad);
+    cv::Mat img(H, W, CV_8UC1, cv::Scalar(lightOnDark ? 15 : 225));
+    cv::warpPerspective(tex, img, hom, cv::Size(W, H), cv::INTER_LINEAR, cv::BORDER_TRANSPARENT);
+    cv::GaussianBlur(img, img, {3, 3}, 0.5);
+
+    StereoFrame f;
+    f.width = W; f.height = H; f.sequence = seq;
+    f.left.assign(img.datastart, img.dataend);
+    f.right = f.left;
+    return f;
+}
+
+void testCirclesEyeInHand(const std::string &pattern, bool lightOnDark, const std::string &method,
+                          int cols, int rows, double spacingMm, std::uint64_t seqBase) {
+    const int W = 960, H = 720;
+    const cv::Mat K = (cv::Mat_<double>(3, 3) << 900.0, 0, W * 0.5, 0, 900.0, H * 0.5, 0, 0, 1.0);
+    const bool asym = (pattern == "asymmetric_circles");
+    const double maxX = (asym ? (2 * (cols - 1) + 1) : (cols - 1)) * spacingMm;
+    const double maxY = (rows - 1) * spacingMm;
+
+    const cv::Mat T_tool_cam_gt = buildTransform(40.0, -25.0, 75.0, 5.0, -4.0, 90.0);
+    const cv::Mat T_base_board_gt = buildTransform(460.0, -60.0, 20.0, 6.0, -5.0, 12.0);
+    const cv::Mat pCenter4 = (cv::Mat_<double>(4, 1) << 0.5 * maxX, 0.5 * maxY, 0.0, 1.0);
+    const cv::Mat pCenterBase = T_base_board_gt * pCenter4;
+
+    auto makePose = [&](double azDeg, double elDeg, double distMm, double rollDeg) -> RobotPose {
+        const double az = azDeg * 3.14159265358979323846 / 180.0;
+        const double el = elDeg * 3.14159265358979323846 / 180.0;
+        cv::Vec3d camPos(pCenterBase.at<double>(0) + distMm * std::cos(el) * std::cos(az),
+                         pCenterBase.at<double>(1) + distMm * std::cos(el) * std::sin(az),
+                         pCenterBase.at<double>(2) + distMm * std::sin(el));
+        cv::Vec3d zAxis = cv::Vec3d(pCenterBase.at<double>(0), pCenterBase.at<double>(1), pCenterBase.at<double>(2)) - camPos;
+        zAxis /= cv::norm(zAxis);
+        cv::Vec3d up(0, 1, 0);
+        if (std::abs(zAxis.dot(up)) > 0.9) up = {1, 0, 0};
+        cv::Vec3d xAxis = up.cross(zAxis); xAxis /= cv::norm(xAxis);
+        cv::Vec3d yAxis = zAxis.cross(xAxis);
+        cv::Mat Rbc = (cv::Mat_<double>(3, 3) <<
+                       xAxis[0], yAxis[0], zAxis[0],
+                       xAxis[1], yAxis[1], zAxis[1],
+                       xAxis[2], yAxis[2], zAxis[2]);
+        const double rr = rollDeg * 3.14159265358979323846 / 180.0;
+        cv::Mat Rroll = (cv::Mat_<double>(3, 3) << std::cos(rr), -std::sin(rr), 0, std::sin(rr), std::cos(rr), 0, 0, 0, 1);
+        cv::Mat T_base_cam = cv::Mat::eye(4, 4, CV_64F);
+        cv::Mat Rfull = Rbc * Rroll;
+        Rfull.copyTo(T_base_cam(cv::Rect(0, 0, 3, 3)));
+        T_base_cam.at<double>(0, 3) = camPos[0];
+        T_base_cam.at<double>(1, 3) = camPos[1];
+        T_base_cam.at<double>(2, 3) = camPos[2];
+        return HandEyeCalibrator::homogeneousToPose(T_base_cam * HandEyeCalibrator::invertTransform(T_tool_cam_gt), "flange");
+    };
+
+    HandEyeCalibrator cal;
+    HandEyeOptions opt;
+    opt.mode = "eye_in_hand"; opt.cameraEye = "left"; opt.method = method;
+    opt.pattern = pattern; opt.lightCirclesOnDark = lightOnDark;
+    opt.columns = cols; opt.rows = rows; opt.spacingMm = spacingMm; opt.requiredSamples = 15;
+    cal.configure(opt);
+    cal.setCameraCalibration(makeSyntheticCalib(W, H, K));
+
+    const std::vector<std::array<double, 4>> views = {
+        { 0, 74, 340,   0}, { 35, 68, 355,  15}, {-40, 70, 345, -18},
+        { 80, 65, 365,  22}, {-85, 64, 350, -24}, {140, 68, 340,  30},
+        {-135,66, 360, -28}, { 20, 62, 375,  10}, {-25, 60, 335, -12},
+        {110, 76, 340,  35}, {-110,75, 370, -35}, {175, 70, 355,   5},
+    };
+    for (std::size_t i = 0; i < views.size(); ++i) {
+        const auto &v = views[i];
+        const RobotPose rp = makePose(v[0], v[1], v[2], v[3]);
+        const cv::Mat T_cam_board = HandEyeCalibrator::invertTransform(T_tool_cam_gt) *
+                                    HandEyeCalibrator::invertTransform(HandEyeCalibrator::poseToHomogeneous(rp)) *
+                                    T_base_board_gt;
+        cal.addSample(renderCirclesFrame(T_cam_board, K, W, H, cols, rows, spacingMm, asym, lightOnDark, seqBase + i), rp);
+    }
+    const auto res = cal.solve();
+    const cv::Mat H_est(4, 4, CV_64F, const_cast<double *>(res.H.data.data()));
+    const double rErr = rotErrDeg(H_est(cv::Rect(0, 0, 3, 3)), T_tool_cam_gt(cv::Rect(0, 0, 3, 3)));
+    const double tErr = cv::norm(H_est(cv::Rect(3, 0, 1, 3)) - T_tool_cam_gt(cv::Rect(3, 0, 1, 3)));
+
+    HandEyeVerifyState vs;
+    const std::vector<std::array<double, 4>> verifyViews = {
+        { 15, 64, 380, -20}, {-55, 66, 330,  26}, {125, 60, 390, -14}, {-150, 72, 350,  38},
+    };
+    for (std::size_t i = 0; i < verifyViews.size(); ++i) {
+        const auto &v = verifyViews[i];
+        const RobotPose rp = makePose(v[0], v[1], v[2], v[3]);
+        const cv::Mat T_cam_board = HandEyeCalibrator::invertTransform(T_tool_cam_gt) *
+                                    HandEyeCalibrator::invertTransform(HandEyeCalibrator::poseToHomogeneous(rp)) *
+                                    T_base_board_gt;
+        cal.addVerifySample(renderCirclesFrame(T_cam_board, K, W, H, cols, rows, spacingMm, asym, lightOnDark, seqBase + 100 + i), rp, 0, vs);
+    }
+    std::cout << "[" << pattern << (lightOnDark ? "/dark" : "/light") << "/" << method << "] "
+              << "rotErr=" << rErr << " deg, transErr=" << tErr << " mm, selfRMS=" << res.transRmsMm
+              << " mm, verifyRMS=" << vs.rmsMm << " mm\n";
+    check(rErr < 0.3 && tErr < 2.0 && vs.rmsMm < 1.0, "Circles grid hand-eye accuracy out of tolerance");
+    std::cout << "[PASS] " << pattern << (lightOnDark ? " (light on dark)" : " (dark on light)") << "\n";
+}
+
 void testAuboSimulator() {
     luma::AuboRobotClient robot;
     RobotConfig cfg;
@@ -309,6 +447,8 @@ int main() {
         testEulerRoundTrip();
         testEyeInHandAndVerify();
         testEyeToHand();
+        testCirclesEyeInHand("symmetric_circles", false, "tsai", 7, 5, 20.0, 500);
+        testCirclesEyeInHand("asymmetric_circles", true, "park", 4, 11, 10.0, 800);
         testAuboSimulator();
         std::cout << "\nALL HAND-EYE TESTS PASSED.\n";
         return 0;

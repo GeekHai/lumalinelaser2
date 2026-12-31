@@ -37,7 +37,7 @@ QHeaderView::section {background:#e9f0f0;color:#243b41;padding:4px;border:0;bord
      <property name="spacing"><number>8</number></property>
      <item>
       <layout class="QHBoxLayout" name="viewBar">
-       <item><widget class="QLabel" name="viewTitle"><property name="text"><string>图像预览（标准 OpenCV 棋盘格角点检测）</string></property></widget></item>
+       <item><widget class="QLabel" name="viewTitle"><property name="text"><string>图像预览（标准 OpenCV 棋盘格 / 圆点阵检测）</string></property></widget></item>
        <item><spacer name="viewSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
        <item><widget class="QLabel" name="viewModeLbl"><property name="text"><string>画面：</string></property></widget></item>
        <item>
@@ -143,7 +143,7 @@ QHeaderView::section {background:#e9f0f0;color:#243b41;padding:4px;border:0;bord
      </item>
      <item>
       <widget class="QGroupBox" name="optionsGroup">
-       <property name="title"><string>2. 棋盘格采样与手眼求解</string></property>
+       <property name="title"><string>2. 标定板采样与手眼求解</string></property>
        <layout class="QVBoxLayout" name="optionsLayout">
         <property name="spacing"><number>6</number></property>
         <item>
@@ -183,17 +183,36 @@ QHeaderView::section {background:#e9f0f0;color:#243b41;padding:4px;border:0;bord
             <item><property name="text"><string>Daniilidis</string></property></item>
            </widget>
           </item>
-          <item row="2" column="0"><widget class="QLabel" name="lblBoard"><property name="text"><string>内角点(列×行) / 格距</string></property></widget></item>
+          <item row="2" column="0"><widget class="QLabel" name="lblPattern"><property name="text"><string>标定板 / 极性</string></property></widget></item>
           <item row="2" column="1">
+           <layout class="QHBoxLayout" name="patternLayout">
+            <item>
+             <widget class="QComboBox" name="boardPattern">
+              <item><property name="text"><string>棋盘格 (Chessboard)</string></property></item>
+              <item><property name="text"><string>对称圆点 (Symmetric)</string></property></item>
+              <item><property name="text"><string>非对称圆点 (Asymmetric)</string></property></item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="circlePolarity">
+              <property name="toolTip"><string>仅圆点标定板生效</string></property>
+              <item><property name="text"><string>白底黑圆</string></property></item>
+              <item><property name="text"><string>黑底白圆</string></property></item>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item row="3" column="0"><widget class="QLabel" name="lblBoard"><property name="text"><string>特征点(列×行) / 格距</string></property></widget></item>
+          <item row="3" column="1">
            <layout class="QHBoxLayout" name="boardLayout">
             <item><widget class="QSpinBox" name="boardCols"><property name="minimum"><number>2</number></property><property name="maximum"><number>30</number></property><property name="value"><number>9</number></property></widget></item>
             <item><widget class="QLabel" name="xLbl"><property name="text"><string>×</string></property></widget></item>
             <item><widget class="QSpinBox" name="boardRows"><property name="minimum"><number>2</number></property><property name="maximum"><number>30</number></property><property name="value"><number>6</number></property></widget></item>
-            <item><widget class="QDoubleSpinBox" name="boardSpacing"><property name="suffix"><string> mm</string></property><property name="decimals"><number>2</number></property><property name="minimum"><double>0.01</double></property><property name="maximum"><double>1000.0</double></property><property name="value"><double>25.0</double></property></widget></item>
+            <item><widget class="QDoubleSpinBox" name="boardSpacing"><property name="suffix"><string> mm</string></property><property name="decimals"><number>2</number></property><property name="minimum"><double>0.01</double></property><property name="maximum"><double>1000.0</double></property><property name="value"><double>25.0</double></property><property name="toolTip"><string>棋盘格为方格边长；对称圆点为圆心距；非对称圆点为相邻行距 d（同行相邻圆心距为 2d）</string></property></widget></item>
            </layout>
           </item>
-          <item row="3" column="0"><widget class="QLabel" name="lblTarget"><property name="text"><string>目标样本数</string></property></widget></item>
-          <item row="3" column="1">
+          <item row="4" column="0"><widget class="QLabel" name="lblTarget"><property name="text"><string>目标样本数</string></property></widget></item>
+          <item row="4" column="1">
            <layout class="QHBoxLayout" name="targetLayout">
             <item><widget class="QSpinBox" name="requiredSamples"><property name="minimum"><number>3</number></property><property name="maximum"><number>100</number></property><property name="value"><number>12</number></property></widget></item>
             <item><widget class="QPushButton" name="applyOptionsBtn"><property name="text"><string>应用参数</string></property></widget></item>
@@ -222,7 +241,7 @@ QHeaderView::section {background:#e9f0f0;color:#243b41;padding:4px;border:0;bord
         <item><widget class="QTextEdit" name="resultText"><property name="readOnly"><bool>true</bool></property><property name="maximumHeight"><number>135</number></property><property name="placeholderText"><string>求解完成或导入手眼 YAML 后在此显示 4×4 变换矩阵 H 及自检一致性误差</string></property></widget></item>
         <item>
          <layout class="QHBoxLayout" name="verifyCtrlLayout">
-          <item><widget class="QLabel" name="cornerIdxLbl"><property name="text"><string>验证角点索引：</string></property></widget></item>
+          <item><widget class="QLabel" name="cornerIdxLbl"><property name="text"><string>验证特征点索引：</string></property></widget></item>
           <item><widget class="QSpinBox" name="verifyCornerIndex"><property name="minimum"><number>0</number></property><property name="maximum"><number>899</number></property><property name="value"><number>0</number></property><property name="toolTip"><string>0 为棋盘格原点角点（画面中十字靶心高亮）</string></property></widget></item>
           <item><widget class="QPushButton" name="verifyCaptureBtn"><property name="text"><string>采验证帧</string></property></widget></item>
           <item><widget class="QPushButton" name="verifyClearBtn"><property name="text"><string>清空验证</string></property></widget></item>

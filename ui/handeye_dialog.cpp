@@ -45,6 +45,18 @@ int methodIndex(const std::string &key) {
     return 0;
 }
 
+QString patternKey(int index) {
+    if (index == 1) return "symmetric_circles";
+    if (index == 2) return "asymmetric_circles";
+    return "chessboard";
+}
+
+int patternIndex(const std::string &key) {
+    if (key == "symmetric_circles") return 1;
+    if (key == "asymmetric_circles") return 2;
+    return 0;
+}
+
 } // namespace
 
 HandEyeDialog::HandEyeDialog(Client c, QWidget *parent)
@@ -73,8 +85,12 @@ HandEyeDialog::HandEyeDialog(Client c, QWidget *parent)
         else if (auto *sb = qobject_cast<QSpinBox *>(w))
             connect(sb, qOverload<int>(&QSpinBox::valueChanged), this, [this] { editingRobot = true; });
     }
-    for (auto *cb : {ui->handEyeMode, ui->cameraEye, ui->solverMethod})
-        connect(cb, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { editingOptions = true; });
+    for (auto *cb : {ui->handEyeMode, ui->cameraEye, ui->solverMethod, ui->boardPattern, ui->circlePolarity})
+        connect(cb, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] {
+            editingOptions = true;
+            ui->circlePolarity->setEnabled(ui->boardPattern->currentIndex() != 0);
+        });
+    ui->circlePolarity->setEnabled(false);
     for (auto *sb : {ui->boardCols, ui->boardRows, ui->requiredSamples})
         connect(sb, qOverload<int>(&QSpinBox::valueChanged), this, [this] { editingOptions = true; });
     connect(ui->boardSpacing, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this] { editingOptions = true; });
@@ -196,6 +212,8 @@ HandEyeOptions HandEyeDialog::handEyeOptions() const {
     o.mode = (ui->handEyeMode->currentIndex() == 1) ? "eye_to_hand" : "eye_in_hand";
     o.cameraEye = (ui->cameraEye->currentIndex() == 1) ? "right" : "left";
     o.method = methodKey(ui->solverMethod->currentIndex()).toStdString();
+    o.pattern = patternKey(ui->boardPattern->currentIndex()).toStdString();
+    o.lightCirclesOnDark = (ui->circlePolarity->currentIndex() == 1);
     o.columns = ui->boardCols->value();
     o.rows = ui->boardRows->value();
     o.spacingMm = ui->boardSpacing->value();
@@ -255,10 +273,14 @@ void HandEyeDialog::display(const Reply &reply) {
     }
     if (first || !editingOptions) {
         const QSignalBlocker b1(ui->handEyeMode), b2(ui->cameraEye), b3(ui->solverMethod),
-            b4(ui->boardCols), b5(ui->boardRows), b6(ui->boardSpacing), b7(ui->requiredSamples);
+            b4(ui->boardCols), b5(ui->boardRows), b6(ui->boardSpacing), b7(ui->requiredSamples),
+            b8(ui->boardPattern), b9(ui->circlePolarity);
         ui->handEyeMode->setCurrentIndex(state.options.mode == "eye_to_hand" ? 1 : 0);
         ui->cameraEye->setCurrentIndex(state.options.cameraEye == "right" ? 1 : 0);
         ui->solverMethod->setCurrentIndex(methodIndex(state.options.method));
+        ui->boardPattern->setCurrentIndex(patternIndex(state.options.pattern));
+        ui->circlePolarity->setCurrentIndex(state.options.lightCirclesOnDark ? 1 : 0);
+        ui->circlePolarity->setEnabled(state.options.pattern != "chessboard");
         ui->boardCols->setValue(state.options.columns);
         ui->boardRows->setValue(state.options.rows);
         ui->boardSpacing->setValue(state.options.spacingMm);
